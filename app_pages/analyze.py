@@ -2,7 +2,8 @@ import streamlit as st
 
 import ui_design as ui
 from database import save_complaint
-from ui_shared import get_ml, get_router, short
+from tickets import submit
+from ui_shared import complaint_ticket, get_ml, get_router, short
 from urgency import detect_urgency
 
 
@@ -78,6 +79,8 @@ with desk:
                     "urgency_matches": urgency_matches, "ml": ml_result,
                 }
                 st.toast(f"Complaint #{row_id} analyzed and saved.", icon=":material/check:")
+                with st.spinner("Saving the result..."):
+                    submit(row_id)   # creates the Zendesk ticket, if connected
 
 latest = st.session_state.get("latest")
 with result_side:
@@ -105,6 +108,7 @@ with result_side:
             result["complaint"], result["matched_terms"].get(best, [])[:8], latest["urgency_matches"],
             alternatives=[(short(c), share) for c, share in result["top_alternatives"]],
             second_opinion=opinion, note=NEXT_STEP.get(status, ""),
+            ticket=complaint_ticket(latest["id"], needs_review=status != "assigned"),
         )
 
 if latest:

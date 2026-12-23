@@ -31,7 +31,7 @@ dataset files: `evaluation_30.csv`, `urgency_test_cases.csv`,
 | Task | ZIP only | Also needs the CSV |
 |---|---|---|
 | Run and demo the app | Yes | |
-| Run the 39 tests and the urgency evaluation | Yes | |
+| Run the 70 tests and the urgency evaluation | Yes | |
 | Reproduce the final evaluation (`evaluate_final.py`) | | Yes |
 | Retrain (`build_router.py`, `build_ml.py`) | | Yes |
 
@@ -54,7 +54,7 @@ venv\Scripts\python.exe -m pytest -v
 venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-All 39 tests should pass, and the app opens at http://localhost:8501. Press
+All 70 tests should pass, and the app opens at http://localhost:8501. Press
 Ctrl+C in PowerShell to stop it. If Windows blocks a file the first time, run
 the command again.
 
@@ -90,10 +90,12 @@ The pages are in the menu at the top.
 4. **Review queue:** pick a complaint, choose the **Final category**, then **Save
    decision**. It moves out of the queue and appears in History as "Confirmed by
    reviewer" or "Corrected by reviewer".
-5. **Dashboard:** the sorting rack shows one tray per category, with urgent, waiting
+5. **Integrations** (optional): shows the Zendesk connection, tickets and activity log. To
+   connect an account, follow `ZENDESK_SETUP.md`. Never show `secrets.toml` in the video.
+6. **Dashboard:** the sorting rack shows one tray per category, with urgent, waiting
    and settled complaints in different colors. **History:** select a row to open its
    routing slip. Stop and restart the app: everything is still there.
-6. **How it works:** the method, the final results, and the 18 → 9 category mapping.
+7. **How it works:** the method, the final results, and the 18 → 9 category mapping.
 
 None of the five examples is confident enough to be routed automatically. To show the
 **Routed** stamp, find a complaint that reaches 70% before you record.
@@ -132,7 +134,8 @@ look at the 519 test complaints while tuning. Tune on the validation split only
 - [ ] Fill in the Work Distribution section in `README.md` and in this file
 - [ ] Each person records a 4–6 minute demo of their own part
 - [ ] After filling in Work Distribution, make a new ZIP for submission. Leave out `venv/`, the cache
-      folders and `cleaned_complaints.csv`.
+      folders, `cleaned_complaints.csv`, `complaints.db` and **`.streamlit/secrets.toml`** (it holds
+      the Zendesk secret).
 
 ## 7. AI use disclosure
 
@@ -159,6 +162,7 @@ and approving the category-normalization approach.
 The application does not use an external AI service at runtime. Routing and urgency
 detection run locally using the project's own code. The ML second opinion is a
 scikit-learn model trained locally on the project dataset, not a pretrained model.
+If Zendesk is connected, it only receives the finished result.
 
 ## 8. Work Distribution
 

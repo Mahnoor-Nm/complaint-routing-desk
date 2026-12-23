@@ -1,4 +1,4 @@
-# Complaint Routing Desk
+# ResolveIQ: Intelligent Complaint Routing Desk
 
 CIC-401 NLP assignment, Group 6, project option 3 ("Complaint routing desk").
 
@@ -15,6 +15,9 @@ A Streamlit app that takes a consumer complaint written in plain English and:
 4. **Lets a person review uncertain complaints.** The review queue can confirm or
    correct the router's suggestion.
 5. **Saves everything** in SQLite (`complaints.db`), so results survive a restart.
+6. **Can create support tickets in Zendesk** (optional). The finished result is sent through
+   Zendesk's REST API, and the ticket ID and delivery status are saved. Zendesk takes no part
+   in routing or urgency detection, and the app works fully without it.
 
 An **experimental ML model** (TF-IDF + linear classifier) is shown next to each
 result as a clearly labelled *second opinion*. It never makes the routing decision.
@@ -282,7 +285,7 @@ block a scikit-learn file briefly the first time; running the command again
 works. The look is set in `.streamlit/config.toml` (colors of Streamlit's own widgets)
 and `static/theme.css` (everything else).
 
-The app has five pages, listed in the menu at the top:
+The app has six pages, listed in the menu at the top:
 
 | Page | What it does |
 |---|---|
@@ -290,11 +293,25 @@ The app has five pages, listed in the menu at the top:
 | Analyze complaint | Enter a complaint (or pick an example) to get a routing slip: the category, confidence, the deciding words highlighted in the text, keyword weights, urgency and the ML second opinion |
 | Review queue | Confirm or correct uncertain complaints; urgent ones are listed first |
 | History | Search and filter all complaints, select a row to open its routing slip, download as CSV |
+| Integrations | Zendesk connection status, high-priority complaints and their tickets, delivery status with retry, activity log |
 | How it works | Method, model details, final results and the category mapping |
+
+## Zendesk integration (optional)
+
+`ZENDESK_SETUP.md` explains how to connect an account and which complaints are sent.
+
+- `zendesk.py` signs in with an OAuth client (client credentials) and makes the REST calls.
+- `tickets.py` decides when a ticket is made, stores its ID and status in `complaints.db`,
+  retries temporary failures and writes the activity log.
+- Retries do not create duplicate tickets: each complaint has one row per account, and a
+  repeat first searches for the ticket by external ID, then reuses the idempotency key.
+- The secret is kept in `.streamlit/secrets.toml`, which git ignores. It is never logged.
+- The router knows nine US consumer-finance categories, such as "Checking or savings
+  account". It has no telecom or e-commerce categories, so it sends its real ones.
 
 ## Run the tests and evaluations
 
-The 39 automated tests:
+The 70 automated tests:
 
 ```powershell
 venv\Scripts\python.exe -m pytest -v
@@ -316,7 +333,8 @@ venv\Scripts\python.exe evaluate_final.py
 The tests cover preprocessing, routing, decisive keywords, confidence, ties,
 review, unassigned, empty and invalid input, the category mapping, the
 stolen/not-stolen urgency cases, negation scope, the version 2 urgency rules, SQLite persistence, the review
-queue, and upgrading an old database.
+queue, upgrading an old database, and the Zendesk connection (against a local stand-in,
+so no account is needed).
 
 ## Limitations
 
@@ -347,6 +365,7 @@ queue, and upgrading an old database.
 | `ml_model.py`, `build_ml.py`, `models/ml_*.joblib` | Experimental ML second opinion |
 | `urgency.py` | Urgency phrase matcher (version 2) with negation handling |
 | `database.py` | SQLite storage, review queue, automatic upgrade of old databases |
+| `zendesk.py`, `tickets.py` | Optional Zendesk connection: REST calls, ticket queue, retries and activity log |
 | `category_mapping.py`, `category_mapping.csv` | 18 → 9 label mapping |
 | `clean_dataset.py`, `prepare_evaluation_set.py` | Data cleaning and the held-out set |
 | `evaluate_final.py`, `evaluate_urgency.py` | Final evaluations |
@@ -354,7 +373,7 @@ queue, and upgrading an old database.
 | `router_v1.py`, `category_keywords.py` | Version 1 router (hand-written lists), used for comparison and tests |
 | `experiments/` | Validation-only experiments |
 | `tests/` | Automated tests |
-| `HANDOVER.md`, `MANIFEST.md` | Handover notes and the complete file list |
+| `HANDOVER.md`, `MANIFEST.md`, `ZENDESK_SETUP.md` | Handover notes, the complete file list, and the Zendesk steps |
 
 ## AI use disclosure
 
@@ -381,6 +400,7 @@ and approving the category-normalization approach.
 The application does not use an external AI service at runtime. Routing and urgency
 detection run locally using the project's own code. The ML second opinion is a
 scikit-learn model trained locally on the project dataset, not a pretrained model.
+If Zendesk is connected, it only receives the finished result.
 
 ## Team
 

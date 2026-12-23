@@ -5,7 +5,7 @@ import streamlit as st
 
 import ui_design as ui
 from database import TIE_SEPARATOR, first_category
-from ui_shared import REVIEW_LABELS, get_router, history, short
+from ui_shared import REVIEW_LABELS, complaint_ticket, get_router, history, short
 
 
 ui.title("Every complaint, kept on file",
@@ -44,9 +44,11 @@ table = view.assign(
     Category=view["category"].map(
         lambda c: " / ".join(short(x) for x in c.split(TIE_SEPARATOR)) if c else "—"),
     Final=view["final_category"].map(short),
+    Zendesk=[complaint_ticket(number, status == "pending")[1]
+             for number, status in zip(view["id"], view["review_status"])],
     Review=view["review_status"].map(lambda s: REVIEW_LABELS.get(s, "—")),
     ML=view["ml_category"].map(short),
-)[["id", "complaint", "Category", "Decision", "confidence", "urgency", "Final", "Review", "ML", "created_at"]]
+)[["id", "complaint", "Category", "Decision", "confidence", "urgency", "Final", "Review", "Zendesk", "ML", "created_at"]]
 
 st.caption(f"{len(view)} of {len(data)} complaint(s). Select a row to open its routing slip.")
 event = st.dataframe(
@@ -95,5 +97,5 @@ if event.selection.rows:
             json.loads(row["urgency_matches"] or "[]"),
             second_opinion=(f"{short(row['ml_category'])}, {row['ml_confidence']:.0%} confident."
                             if isinstance(row["ml_category"], str) else ""),
-            note=note,
+            note=note, ticket=complaint_ticket(row["id"], row["review_status"] == "pending"),
         )

@@ -6,7 +6,8 @@ import streamlit as st
 
 import ui_design as ui
 from database import first_category, load_review_queue, resolve_review
-from ui_shared import CATEGORIES, get_router, short
+from tickets import submit
+from ui_shared import CATEGORIES, complaint_ticket, get_router, short
 
 
 queue = load_review_queue()
@@ -59,6 +60,7 @@ with slip_side:
                         if item["ml_category"] else ""),
         note=f"Received {item['created_at']}." + ("" if suggestion else
              f" The strongest evidence, still too weak, is for {short(evidence_for)}."),
+        ticket=complaint_ticket(item["id"], needs_review=True),
     )
     default = suggestion if suggestion in CATEGORIES else (
         item["ml_category"] if item["ml_category"] in CATEGORIES else CATEGORIES[0])
@@ -68,7 +70,10 @@ with slip_side:
         )
         if st.form_submit_button("Save decision", type="primary", width="stretch"):
             outcome = resolve_review(int(selected_id), final)
+            with st.spinner("Saving the decision..."):
+                submit(int(selected_id))   # tells Zendesk, if connected
             st.session_state["review_message"] = (
-                f"Complaint #{selected_id} {outcome}: routed to {short(final)}."
+                f"Complaint #{selected_id} {outcome}: routed to {short(final)}. "
+                f"Zendesk: {complaint_ticket(selected_id)[1]}."
             )
             st.rerun()

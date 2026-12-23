@@ -12,7 +12,8 @@ ml = get_ml()
 info = router.info
 
 ui.title("Every decision can be traced to a word",
-         "The keyword router decides. Everything runs on this computer, with no outside AI service.")
+         "The keyword router decides, on this computer, with no outside AI service. "
+         "If Zendesk is connected, it only receives the finished result.")
 
 steps = [
     ("Clean the text", "Lower-case it, remove masked details (XXXX, numbers) and stopwords, then collect "

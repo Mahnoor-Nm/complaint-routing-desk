@@ -1,13 +1,13 @@
 # Package manifest
 
-Complaint Routing Desk, CIC-401 NLP, Group 6: Syeda Maham Ikram (23SP-101-CS) and
+ResolveIQ: Intelligent Complaint Routing Desk, CIC-401 NLP, Group 6: Syeda Maham Ikram (23SP-101-CS) and
 Mahnoor Nadeem (23SP-065-CS).
 
 The handover package is two files:
 
 | File | Size | Contents |
 |---|---|---|
-| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 67 files in one `Complaint_Routing_Desk` folder |
+| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 74 files in one `Complaint_Routing_Desk` folder |
 | `cleaned_complaints.csv` | 257 MB | Cleaned dataset, supplied separately. Copy it into `dataset/` to retrain or to run `evaluate_final.py` |
 
 SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
@@ -15,7 +15,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 
 ## Complete list of files in the ZIP
 
-### App and router (21 files)
+### App and router (24 files)
 
 | File | Size | Purpose |
 |---|---|---|
@@ -30,11 +30,14 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `app_pages/analyze.py` | 6 KB | Analyze complaint page |
 | `app_pages/review.py` | 3 KB | Review queue page |
 | `app_pages/history.py` | 4 KB | History page |
+| `app_pages/integrations.py` | 8 KB | Integrations page (Zendesk) |
 | `app_pages/about.py` | 4 KB | How it works page |
 | `router.py` | 5 KB | Keyword router version 2 (the assessed method) |
 | `text_processing.py` | 2 KB | Text cleaning and phrase extraction |
 | `urgency.py` | 4 KB | Urgency detection with negation, version 2 |
 | `database.py` | 6 KB | SQLite storage and review queue |
+| `zendesk.py` | 10 KB | Zendesk settings and REST calls (optional) |
+| `tickets.py` | 14 KB | Zendesk ticket queue, retries and activity log |
 | `ml_model.py` | 1 KB | Loads the ML second opinion |
 | `category_mapping.py` | 6 KB | 18 to 9 category mapping |
 | `category_mapping.csv` | 3 KB | The same mapping as a table |
@@ -60,20 +63,22 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `dataset/urgency_test_cases_final.csv` | 3 KB | 30 urgency test cases labelled by the team (final set) |
 | `dataset/dev_split.csv` | 3.1 MB | Training/validation split |
 
-### Settings and documents (8 files)
+### Settings and documents (10 files)
 
 | File | Size | Purpose |
 |---|---|---|
 | `MANIFEST.md` | - | This file list |
 | `README.md` | 20 KB | Project documentation and results |
 | `HANDOVER.md` | 7 KB | Handover notes and setup steps |
+| `ZENDESK_SETUP.md` | 3 KB | How to connect a Zendesk account |
+| `.streamlit/secrets.toml.example` | 1 KB | Empty example of the Zendesk settings file |
 | `requirements.txt` | 1 KB | Package versions to install |
 | `pytest.ini` | 1 KB | Test settings |
 | `.streamlit/config.toml` | 1 KB | App theme |
 | `.gitignore` | 1 KB | Files that git leaves out |
 | `.gitattributes` | 1 KB | Keeps git from changing line endings |
 
-### Training, evaluation and tests (10 files)
+### Training, evaluation and tests (12 files)
 
 | File | Size | Purpose |
 |---|---|---|
@@ -86,6 +91,8 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `experiments/router_variants.py` | 3 KB | Validation-only experiment |
 | `tests/test_v1_router_urgency_db.py` | 5 KB | Automated tests |
 | `tests/test_v2_router_mapping_review.py` | 7 KB | Automated tests |
+| `tests/test_zendesk.py` | 10 KB | Automated tests for the Zendesk connection |
+| `tests/fake_zendesk.py` | 5 KB | Local stand-in for Zendesk used by the tests |
 | `tests/test_urgency_v2.py` | 2 KB | Automated tests for urgency version 2 |
 
 ### Saved results (19 files)
@@ -122,6 +129,7 @@ vectorizer and the classifier.
 | `dataset/cleaned_complaints.csv` | Supplied separately because of its size |
 | `dataset/Consumer_Complaints.csv` (414 MB) | Raw Kaggle download, only needed to recreate the cleaned file. Link in `README.md` |
 | `venv/` and the Python packages | A virtual environment only works on the computer that made it. The setup commands install the packages |
+| `.streamlit/secrets.toml` | Holds the private Zendesk secret. Must never be shared |
 | Cache folders | Recreated automatically |
 | `complaints.db` | Held only old test entries. The app creates a new empty one |
 | `backups/`, `*_backup.py`, empty `src/` and `assets/` | Old versions and empty folders |
@@ -132,7 +140,7 @@ vectorizer and the classifier.
 
 - Windows with **Python 3.12** (64-bit), the only version tested.
 - Internet for the install. After that the app works offline.
-- No environment variables, API keys or passwords.
+- No environment variables, API keys or passwords, unless you connect Zendesk (`ZENDESK_SETUP.md`).
 - A project folder path shorter than about 90 characters, such as `C:\Complaint_Routing_Desk`.
 - Setup commands are in `HANDOVER.md`. Run them from inside the project folder.
 

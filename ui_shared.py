@@ -7,6 +7,8 @@ from category_mapping import NORMALIZED_CATEGORIES
 from database import load_history
 from ml_model import MLSecondOpinion
 from router import KeywordRouter
+from tickets import load_ticket
+from zendesk import load_settings
 
 
 # Short names for the long CFPB category names (display only).
@@ -66,6 +68,39 @@ def history():
 def status_badge(status):
     label, color, icon = STATUS_LABELS.get(status, (str(status), "gray", ":material/info:"))
     st.badge(label, color=color, icon=icon)
+
+
+def ticket_state(ticket, connected, needs_review=False):
+    """How to show a complaint's Zendesk ticket: (color, words, explanation, link)."""
+    if ticket is None:
+        if not connected:
+            return "none", "Not sent", "Zendesk is not connected. The complaint is saved on this computer only.", None
+        if needs_review:
+            return "none", "After review", "The ticket is created when a person decides the category.", None
+        return "none", "Not sent", "Send it from the Integrations page.", None
+
+    test = ticket["account"].startswith("Test server")
+    made = pd.notna(ticket["ticket_id"])
+    name = f"{'Test ticket' if test else 'Ticket'} #{int(ticket['ticket_id'])}" if made else ""
+    where = ("On the local test server. This is not a real Zendesk ticket." if test
+             else f"Created in {ticket['account']}.")
+    link = ticket["link"] or None
+    if ticket["status"] == "created":
+        return "ok", name, where, link
+    if ticket["status"] == "failed":
+        return ("urg", f"{name}: update failed" if made else "Failed",
+                f"{ticket['last_error']} Use Retry on the Integrations page.", link)
+    if ticket["status"] == "waiting" and ticket["next_attempt_at"]:
+        return ("wait", f"{name}: update will be retried" if made else "Will be retried",
+                f"{ticket['last_error']} Next try after {ticket['next_attempt_at'][11:16]}.", link)
+    return "wait", f"{name}: updating" if made else "Sending", "This takes a few seconds.", link
+
+
+def complaint_ticket(complaint_id, needs_review=False):
+    """ticket_state for one saved complaint, in the connected account if there is one."""
+    settings, _ = load_settings()
+    ticket = load_ticket(complaint_id, settings.account if settings else None)
+    return ticket_state(ticket, settings is not None, needs_review)
 
 
 def effective_category(row):

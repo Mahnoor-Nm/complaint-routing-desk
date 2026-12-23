@@ -3,5 +3,6 @@ streamlit==1.67.0
 pandas==2.2.3
 numpy==2.5.5
 scikit-learn==1.9.1   # ML second opinion and evaluation metrics only
+requests==2.34.2      # Zendesk connection
 joblib==1.6.0         # loads the saved ML model
 pytest==9.2.0

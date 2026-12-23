@@ -1,0 +1,346 @@
+# Complaint Routing Desk
+
+CIC-401 NLP assignment, Group 6, project option 3 ("Complaint routing desk").
+
+A Streamlit app that takes a consumer complaint written in plain English and:
+
+1. **Routes it to a product category** with a **weighted keyword router**. Each
+   category has an explicit dictionary of weighted keywords and phrases, and the
+   router handles ties, low confidence (a review queue) and an unassigned queue
+   (`router.py`).
+2. **Flags urgent complaints** with a phrase matcher that understands negation
+   (`urgency.py`). For example, "card stolen" is urgent, but "card not stolen" is not.
+3. **Shows the evidence**: the decisive keywords and their weights, a confidence
+   score, and the top alternative categories.
+4. **Lets a person review uncertain complaints.** The review queue can confirm or
+   correct the router's suggestion.
+5. **Saves everything** in SQLite (`complaints.db`), so results survive a restart.
+
+An **experimental ML model** (TF-IDF + linear classifier) is shown next to each
+result as a clearly labelled *second opinion*. It never makes the routing decision.
+The assessed method is the keyword router.
+
+---
+
+## Dataset
+
+- **Source:** "Consumer Complaints Database" by Sebastien Verpile on Kaggle:
+  https://www.kaggle.com/datasets/sebastienverpile/consumercomplaintsdata
+  (version 1, last updated 27 Jan 2018, license CC0 Public Domain). The original
+  data comes from the US Consumer Financial Protection Bureau (CFPB):
+  https://catalog.data.gov/dataset/consumer-complaint-database.
+  The dataset page notes that "Date received" and "Date sent to company" are
+  swapped. We use neither column.
+- **Import:** download `Consumer_Complaints.csv` into `dataset/`, then run
+  `python clean_dataset.py`.
+- **Fields used:** `Complaint ID`, `Product` (the original label), `Sub-product`
+  (only used to map labels), and `Consumer complaint narrative` (the text).
+- **Cleaning:** 903,983 raw rows produce **195,317 accepted** complaints.
+  708,666 were skipped: 704,013 had no narrative, and the rest were empty or exact
+  duplicates. IDs and the original text are kept unchanged.
+
+### Category normalization: 18 original labels to 9 current CFPB products
+
+The data contains CFPB's **old** product list (used until 22 April 2017) and its
+**new** list (from 24 April 2017). Several pairs are the same product under two
+names, for example "Credit card" and "Credit card or prepaid card". Only the
+complaint date separates them, so no text-based method can tell them apart.
+
+We therefore add a separate column, `Normalized product`, using CFPB's own
+crosswalk: ["Summary of product and sub-product changes", effective 24 April 2017](https://files.consumerfinance.gov/f/documents/201704_cfpb_Summary_of_Product_and_Sub-product_Changes.pdf).
+
+- The original `Product` labels are **never changed**.
+- The full mapping is in `category_mapping.py`, and as a table in `category_mapping.csv`.
+- Consumer Loan, Other financial service and Prepaid card are split by CFPB's
+  `Sub-product` field. That is a label field, not the complaint text.
+- **Four rows are our own judgment, not official CFPB mappings:**
+  - Legacy "Virtual currency" goes to the money-transfer product, by meaning.
+    CFPB names no legacy product for it.
+  - "Cashing a check without an account", "Other special purpose card" and
+    "Transit card" stay with their parent product. CFPB dropped these
+    sub-products without saying where they went.
+- These decisions were made from CFPB's document and development-data counts,
+  never from the held-out test complaints. The same function maps the training,
+  validation and test labels.
+
+All results below are reported for **both** label sets.
+
+## How the keyword router works (version 2)
+
+1. **Preprocessing** (`text_processing.py`, our own code): lower-case the text,
+   remove masks (XXXX), numbers and stopwords, then collect words and two-word phrases.
+2. **Dictionaries** (`build_router.py`, our own counting code, no ML library):
+   for each category, each term gets the weight
+   `log( P(term | category) / P(term | other categories) )`, with add-one smoothing.
+   The strongest positive terms are kept as that category's explicit dictionary:
+   4,000 per category, saved in `models/router_9.json` and `models/router_18.json`.
+3. **Scoring:** a category's score is the sum of the weights of its terms found
+   in the complaint, each counted once.
+4. **Confidence:** a softmax of the scores, with a temperature chosen on
+   validation data.
+5. **Decision:**
+   - *unassigned* if there is almost no evidence (top score < 1, or confidence < 20%)
+   - *tie* if two categories share the top score
+   - *review* if confidence is below the review threshold (70%, chosen on validation)
+   - otherwise *routed automatically*
+
+Version 1, the hand-written keyword lists, is kept in `router_v1.py` and
+`category_keywords.py` for comparison.
+
+## Fair evaluation method
+
+- **Held-out test set:** 519 complaints in `dataset/evaluation_30.csv` (30 per
+  original category, 9 for Virtual currency). They are removed from all
+  development data by Complaint ID, and none of their narratives appear in
+  training. They were used **once**, by `evaluate_final.py`, after all models,
+  dictionaries, thresholds and mappings were frozen.
+- **Development data:** the other 194,798 complaints, split 80/20 into training
+  and validation (`dataset/dev_split.csv`). Every choice was made on the
+  validation set: dictionary size, minimum count, temperature, review
+  threshold, ML configuration and ML threshold. Validation is weighted so each
+  original category counts equally, like the test set. The final models were then
+  re-fitted on all development data with those settings.
+- **Note:** in an earlier round (17 Dec), the v1 router and an earlier ML model
+  were each scored once on these 519 complaints. Nothing was tuned on them. The
+  v1 keyword lists were hand-tuned on the full dataset before the test set existed.
+
+## Final results (519 held-out complaints, run 18 Dec 2026)
+
+**Best guess** means every complaint counts with the router's top category.
+**Automatic only** means complaints sent to review or unassigned count as not
+routed, and therefore wrong.
+
+### 9 normalized categories (what the app uses)
+
+| Method | Accuracy | Macro P | Macro R | Macro F1 |
+|---|---|---|---|---|
+| Baseline: always "Debt collection" | 5.78% | 0.64% | 11.11% | 1.21% |
+| Keyword router v1, best guess | 33.72% | 64.54% | 33.51% | 42.26% |
+| **Keyword router v2, best guess** | **65.51%** | **74.50%** | **66.24%** | **66.87%** |
+| Keyword router v2, automatic only | 42.39% | 88.15% | 42.97% | 52.62% |
+| ML second opinion (experimental) | 74.57% | 75.16% | 78.45% | 74.97% |
+
+Automatic routing (router v2, review threshold 0.70) is correct **80.88%** of the
+time and covers **52.41%** of complaints. The rest go to the review queue.
+The ML model at its 0.60 threshold has 85.12% precision and 69.94% coverage.
+
+### 18 original categories
+
+| Method | Accuracy | Macro P | Macro R | Macro F1 |
+|---|---|---|---|---|
+| Baseline: always "Debt collection" | 5.78% | 0.32% | 5.56% | 0.61% |
+| Keyword router v1, best guess | 21.19% | 50.14% | 22.96% | 25.97% |
+| **Keyword router v2, best guess** | **48.17%** | **54.22%** | **46.30%** | **45.28%** |
+| Keyword router v2, automatic only | 8.29% | 54.97% | 7.96% | 12.56% |
+| ML second opinion (experimental) | 56.26% | 61.16% | 54.94% | 52.00% |
+
+On 18 labels, the old and new names of the same product can't be told apart,
+so validation never reached the 85% precision target. The router therefore
+sends most complaints to review (automatic precision 82.69%, coverage 10.02%).
+
+Per-category F1, confusion matrices (`results/final_confusion_*.csv`) and
+threshold tables are in `results/final_evaluation_output.txt`. Validation logs:
+`results/router_validation.txt`, `results/ml_validation.txt`.
+
+### Urgency detection (tested separately; two sets of 30 hand-written cases)
+
+| Set | Method | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| Set 1 | Same phrases without negation handling | 80.0% | 75.0% | 93.8% | 83.3% |
+| Set 1 | Detector with negation handling | 93.3% | 100.0% | 87.5% | 93.3% |
+| Set 2 | Same phrases without negation handling | 46.7% | 46.2% | 40.0% | 42.9% |
+| Set 2 | **Detector with negation handling** | **56.7%** | **60.0%** | **40.0%** | **48.0%** |
+
+- **Set 1** (`dataset/urgency_test_cases.csv`, 16 High / 14 Normal) was written
+  after the detector existed.
+- **Set 2** (`dataset/urgency_test_cases_2.csv`, 15 High / 15 Normal) was written by
+  Claude (AI assistant) on 23 December 2026, before any further change to the
+  detector, and scored once. Its author had already seen the phrase list, so it
+  is fresh but not blind.
+- Labelling rule for set 2: High means money, identity or a home or car is at risk
+  right now, or a legal deadline is close. Everything else is Normal.
+
+Set 2 is much harder for the detector, so set 1 alone makes it look better than it
+is. Its 13 mistakes on set 2:
+
+- **Missed (9):** a drained checking account, a car repossession, a sheriff's
+  eviction visit, a lawsuit summons, garnished wages, a scammer using a social
+  security number, a house auction, "my account was hacked", and a frozen account.
+  None of these contain a listed phrase in the exact form the detector looks for.
+- **False alarms (4):** "nothing urgent here" ("nothing" is not a negation word), a
+  foreclosure cancelled two years ago, "your fraud department", and unauthorized
+  transactions read about in the news. The phrase is there, but nothing is at risk now.
+
+### Two mistakes, and one improvement
+
+- **Complaint 2491547:** really *Checking or savings account* (an inherited IRA at
+  a bank). It was routed to *Money transfer* with 76% confidence, because of the
+  words "beneficiary", "transactions" and "money".
+- **Complaint 2505107:** really *Vehicle loan or lease*. It was routed to *Money
+  transfer* with 85% confidence, because the complaint talks about "PayPal",
+  "wallet", "transfer" and "password".
+- **Improvement:** both errors come from general money words outweighing the
+  product. A concrete fix is to cap how much one category can gain from generic
+  terms that appear in many categories, or to add a small hand-written list of
+  product anchor words ("IRA", "auto loan") with boosted weights. Either change
+  must be tuned on validation data, not on the test set.
+
+### Keyword router vs ML model
+
+The ML model is about 8 macro-F1 points better on 9 categories. The keyword
+router stays the decision maker because the assignment assesses it, and because
+its every decision can be traced to listed keywords and weights. The app shows
+the ML prediction next to it. When they disagree, that is a useful signal to
+check the review queue.
+
+## Setup (Windows, Python 3.12)
+
+```powershell
+cd C:\Complaint_Routing_Desk
+py -3.12 -m venv venv
+venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Run the commands one at a time. Use a short folder path, because Windows path
+limits can break the install. Every command calls the environment's own Python,
+so there is no need to activate it.
+
+The trained models are included in `models/`, so the app needs no training.
+
+### Optional: retrain the models
+
+This needs `cleaned_complaints.csv` (257 MB), which is supplied separately. Put it
+in the `dataset/` folder first. Retraining takes 20–30 minutes on a laptop and
+overwrites the files in `models/`.
+
+```powershell
+venv\Scripts\python.exe build_router.py
+venv\Scripts\python.exe build_ml.py
+```
+
+The cleaned file can also be recreated from the Kaggle download with
+`clean_dataset.py`.
+
+## Run the app
+
+```powershell
+venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Then open http://localhost:8501. Use `python -m streamlit`, because Windows
+Application Control blocked `streamlit.exe` on our machine. Windows may also
+block a scikit-learn file briefly the first time; running the command again
+works. The look is set in `.streamlit/config.toml` (colors of Streamlit's own widgets)
+and `static/theme.css` (everything else).
+
+The app has five pages, listed in the menu at the top:
+
+| Page | What it does |
+|---|---|
+| Dashboard | Key numbers, the sorting rack (one tray per category, showing urgent, waiting and settled complaints), router decisions, daily volume, latest urgent complaints |
+| Analyze complaint | Enter a complaint (or pick an example) to get a routing slip: the category, confidence, the deciding words highlighted in the text, keyword weights, urgency and the ML second opinion |
+| Review queue | Confirm or correct uncertain complaints; urgent ones are listed first |
+| History | Search and filter all complaints, select a row to open its routing slip, download as CSV |
+| How it works | Method, model details, final results and the category mapping |
+
+## Run the tests and evaluations
+
+The 29 automated tests:
+
+```powershell
+venv\Scripts\python.exe -m pytest -v
+```
+
+Urgency on both sets of 30 hand-written cases:
+
+```powershell
+venv\Scripts\python.exe evaluate_urgency.py
+```
+
+Final results on the 519 held-out complaints. This needs `cleaned_complaints.csv`
+in `dataset/` and rewrites the `final_*` files in `results/`:
+
+```powershell
+venv\Scripts\python.exe evaluate_final.py
+```
+
+The tests cover preprocessing, routing, decisive keywords, confidence, ties,
+review, unassigned, empty and invalid input, the category mapping, the
+stolen/not-stolen urgency cases, negation scope, SQLite persistence, the review
+queue, and upgrading an old database.
+
+## Limitations
+
+- The router's automatic decisions are right about 81% of the time on the test
+  set. Validation suggested 86%. Half the complaints still need a person.
+- Mapping three legacy products relies on the CFPB `Sub-product` field. For
+  four rows the mapping is our own judgment (see above).
+- "Checking or savings account" (F1 0.53), "Credit card or prepaid card" (0.53) and
+  "Debt collection" (0.55) are the router's weakest normalized categories.
+- The urgency detector only knows a fixed list of phrases. It scored 93.3% on set 1,
+  which was written after the detector existed, but only 56.7% on the 30 fresh cases
+  in set 2, where it missed 9 of the 15 urgent complaints. Set 2 is the more realistic
+  estimate, although its author had seen the phrase list. Known misses in set 1:
+  "account was suspended", and "did not apply … suspect fraud", where the earlier
+  "not" wrongly cancels "fraud".
+- The test set is evenly spread across categories, unlike real complaint traffic.
+  Real-world accuracy would weight the large categories more.
+
+## Project files
+
+| File | Purpose |
+|---|---|
+| `app.py`, `app_pages/`, `ui_shared.py` | Streamlit app (entry point, pages, shared helpers) |
+| `ui_design.py`, `static/` | Look of the app: drawing helpers, styles and logo |
+| `router.py`, `text_processing.py`, `models/router_*.json` | Keyword router v2 and its dictionaries |
+| `build_router.py` | Learns the dictionaries and thresholds (development data only) |
+| `ml_model.py`, `build_ml.py`, `models/ml_*.joblib` | Experimental ML second opinion |
+| `urgency.py` | Urgency phrase matcher with negation handling |
+| `database.py` | SQLite storage, review queue, automatic upgrade of old databases |
+| `category_mapping.py`, `category_mapping.csv` | 18 → 9 label mapping |
+| `clean_dataset.py`, `prepare_evaluation_set.py` | Data cleaning and the held-out set |
+| `evaluate_final.py`, `evaluate_urgency.py` | Final evaluations |
+| `dataset/urgency_test_cases.csv`, `dataset/urgency_test_cases_2.csv` | Urgency test cases, sets 1 and 2 |
+| `router_v1.py`, `category_keywords.py` | Version 1 router (hand-written lists), used for comparison and tests |
+| `experiments/` | Validation-only experiments |
+| `tests/` | Automated tests |
+| `HANDOVER.md`, `MANIFEST.md` | Handover notes and the complete file list |
+
+## AI use disclosure
+
+We used two AI assistants, ChatGPT and Claude, for assistance during the development,
+debugging, testing and documentation of this project.
+
+- **ChatGPT** was used throughout the project for planning and technical guidance,
+  developing and refining the initial keyword-based routing approach, writing and
+  troubleshooting Python scripts, analysing routing errors and evaluation results,
+  exploring machine-learning approaches, interpreting performance metrics, improving
+  the Streamlit application, and preparing project documentation and handover
+  instructions.
+- **Claude** was used on 17–19 December 2026. It reviewed the existing project and
+  wrote a substantial part of the current version, including the version 2 keyword
+  router and its training script, the ML second opinion, category mapping, review
+  queue, redesigned application pages, automated tests and evaluation scripts. It
+  also fixed bugs, ran tests and evaluations, and prepared the README and handover
+  documents.
+
+The team made the key project decisions, including retaining the weighted keyword
+router as the main routing method, presenting the ML model only as a second opinion,
+and approving the category-normalization approach.
+
+The application does not use an external AI service at runtime. Routing and urgency
+detection run locally using the project's own code. The ML second opinion is a
+scikit-learn model trained locally on the project dataset, not a pretrained model.
+
+## Team
+
+CIC-401 NLP, Group 6
+
+| Name | Roll number |
+|---|---|
+| Syeda Maham Ikram | 23SP-101-CS |
+| Mahnoor Nadeem | 23SP-065-CS |
+
+## Work Distribution
+
+<!-- To be completed by the team. -->

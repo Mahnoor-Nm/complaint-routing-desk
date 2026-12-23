@@ -1,0 +1,24 @@
+# Locked dark gray / dark purple theme, so the app looks the same on
+# every computer (without this, Streamlit follows the computer's
+# light/dark setting). The rest of the look is in static/theme.css.
+
+[server]
+enableStaticServing = true   # serves static/ (font and styles), so no internet is needed
+
+[theme]
+base = "dark"
+primaryColor = "#7C5AD9"
+linkColor = "#B79CF7"
+backgroundColor = "#18171B"
+secondaryBackgroundColor = "#232127"
+textColor = "#F2EFF7"
+borderColor = "#403C48"
+showWidgetBorder = true
+baseRadius = "4px"
+buttonRadius = "4px"
+font = "Archivo, 'Segoe UI', sans-serif"
+chartCategoricalColors = ["#8F7CC4", "#5CC4A0", "#E9B44C", "#FF7462"]
+violetColor = "#B79CF7"
+
+[browser]
+gatherUsageStats = false

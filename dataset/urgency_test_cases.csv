@@ -1,0 +1,31 @@
+text,expected
+My debit card was stolen and someone is using it.,High
+My card was not stolen; I simply misplaced it.,Normal
+Someone opened accounts in my name. This is identity theft.,High
+There is no fraud here; I just want the late fee explained.,Normal
+Please fix this immediately because rent is due tomorrow.,High
+I would like an update when you have time.,Normal
+My bank account was hacked and money stolen overnight.,High
+I have a court date next week about this debt.,High
+The foreclosure sale is scheduled for Monday.,High
+I am facing eviction if the payment is not released.,High
+This is urgent: my paycheck deposit is missing.,High
+The loan servicer sent a statement with a typo in my address.,Normal
+I never said it was fraud. I only asked for a copy of my statement.,Normal
+There were unauthorized transactions on my credit card.,High
+I was charged an annual fee I did not expect.,Normal
+I asked them to call me back as soon as possible about my locked account.,High
+My account was suspended without warning and I cannot pay bills.,High
+The interest rate is higher than advertised.,Normal
+It was not my mistake but my wallet and card were stolen.,High
+I am not claiming identity theft; the account is mine.,Normal
+They keep sending letters about a debt I already paid.,Normal
+My funds stolen by a scammer through the app were never returned.,High
+The mortgage company has not responded to my letter for two months.,Normal
+Please respond asap as my car will be repossessed.,High
+No unauthorized transaction occurred; the charge was just duplicated.,Normal
+I received a credit card I did not apply for and suspect fraud.,High
+My credit report shows an old address.,Normal
+The customer service agent was rude on the phone.,Normal
+Collectors call me at work even though I asked them to stop.,Normal
+I need this resolved immediately before my credit score drops further.,High

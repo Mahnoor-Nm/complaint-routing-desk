@@ -1,0 +1,12 @@
+prepared in 243s
+  9 cats | size  1500 | min  20 | cap None | macro-F1 68.35%
+  9 cats | size  1500 | min  20 | cap 3.0 | macro-F1 65.89%
+  9 cats | size  1500 | min  50 | cap None | macro-F1 64.46%
+  9 cats | size  1500 | min  50 | cap 3.0 | macro-F1 59.44%
+  9 cats | size  2500 | min  20 | cap None | macro-F1 69.04%
+  9 cats | size  2500 | min  20 | cap 3.0 | macro-F1 67.03%
+  9 cats | size  2500 | min  50 | cap None | macro-F1 62.39%
+  9 cats | size  2500 | min  50 | cap 3.0 | macro-F1 57.03%
+ 18 cats | size  1500 | min  20 | cap None | macro-F1 38.72%
+ 18 cats | size  1500 | min  20 | cap 3.0 | macro-F1 36.40%
+ 18 cats | size  1500 | min  50 | cap None | macro-F1 33.70%

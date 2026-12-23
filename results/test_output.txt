@@ -1,0 +1,39 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\imaha\Desktop\Complaint_Routing_Desk\venv\Scripts\python.exe
+rootdir: C:\Users\imaha\Desktop\Complaint_Routing_Desk
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 29 items
+
+tests/test_v1_router_urgency_db.py::test_clear_winner_is_assigned PASSED [  3%]
+tests/test_v1_router_urgency_db.py::test_decisive_keywords_are_reported PASSED [  6%]
+tests/test_v1_router_urgency_db.py::test_case_and_punctuation_do_not_matter PASSED [ 10%]
+tests/test_v1_router_urgency_db.py::test_keyword_counted_once_and_longest_phrase_wins PASSED [ 13%]
+tests/test_v1_router_urgency_db.py::test_tie_is_detected PASSED          [ 17%]
+tests/test_v1_router_urgency_db.py::test_close_scores_go_to_review PASSED [ 20%]
+tests/test_v1_router_urgency_db.py::test_unfamiliar_words_go_to_unassigned_queue PASSED [ 24%]
+tests/test_v1_router_urgency_db.py::test_empty_whitespace_and_none_input_do_not_crash PASSED [ 27%]
+tests/test_v1_router_urgency_db.py::test_router_categories_match_dataset_labels PASSED [ 31%]
+tests/test_v1_router_urgency_db.py::test_card_stolen_is_urgent PASSED    [ 34%]
+tests/test_v1_router_urgency_db.py::test_card_not_stolen_is_not_urgent PASSED [ 37%]
+tests/test_v1_router_urgency_db.py::test_negation_does_not_cross_clauses PASSED [ 41%]
+tests/test_v1_router_urgency_db.py::test_urgency_empty_input PASSED      [ 44%]
+tests/test_v1_router_urgency_db.py::test_saved_complaint_survives_reopening_database PASSED [ 48%]
+tests/test_v1_router_urgency_db.py::test_tie_categories_are_stored_as_text PASSED [ 51%]
+tests/test_v2_router_mapping_review.py::test_tokenize_removes_masks_numbers_and_stopwords PASSED [ 55%]
+tests/test_v2_router_mapping_review.py::test_extract_terms_includes_two_word_phrases PASSED [ 58%]
+tests/test_v2_router_mapping_review.py::test_router_has_the_nine_normalized_categories PASSED [ 62%]
+tests/test_v2_router_mapping_review.py::test_clear_complaints_are_routed_correctly PASSED [ 65%]
+tests/test_v2_router_mapping_review.py::test_decisive_keywords_sorted_by_weight PASSED [ 68%]
+tests/test_v2_router_mapping_review.py::test_confidences_sum_to_one PASSED [ 72%]
+tests/test_v2_router_mapping_review.py::test_empty_and_invalid_input PASSED [ 75%]
+tests/test_v2_router_mapping_review.py::test_unknown_words_are_unassigned PASSED [ 79%]
+tests/test_v2_router_mapping_review.py::test_tie_detection PASSED        [ 82%]
+tests/test_v2_router_mapping_review.py::test_low_confidence_goes_to_review PASSED [ 86%]
+tests/test_v2_router_mapping_review.py::test_every_original_label_maps_and_original_is_kept PASSED [ 89%]
+tests/test_v2_router_mapping_review.py::test_unknown_product_raises PASSED [ 93%]
+tests/test_v2_router_mapping_review.py::test_review_queue_and_decision PASSED [ 96%]
+tests/test_v2_router_mapping_review.py::test_old_database_is_upgraded_without_losing_rows PASSED [100%]
+
+============================= 29 passed in 0.64s ==============================

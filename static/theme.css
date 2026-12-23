@@ -1,0 +1,66 @@
+/* Look of the app. Colors for Streamlit's own widgets are in .streamlit/config.toml. */
+@font-face{font-family:Archivo;src:url(/app/static/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--bg:#18171b;--panel:#232127;--line:#403c48;--ink:#f2eff7;--mute:#b3acbf;--plum:#46307f;--lilac:#b79cf7;--ok:#5cc4a0;--wait:#e9b44c;--urgent:#ff7462}
+.block-container{max-width:1240px;padding-top:5.2rem;padding-bottom:3rem}
+.stAppHeader{background:var(--bg);border-bottom:1px solid var(--line)}
+.stAppDeployButton,[data-testid=stDecoration]{display:none}
+.stButton button,.stFormSubmitButton button,.stDownloadButton button{min-height:44px}
+[data-testid=stButtonGroup] [role=radiogroup]{flex-wrap:wrap}
+[data-testid=stButtonGroup] button[data-selected=true]{background:var(--plum);color:#fff}
+[data-testid=stButtonGroup] button[data-selected=true] p{color:#fff}
+[data-testid=stRadio] label{border-top:1px solid var(--line);padding:10px 0;width:100%}
+
+.d{font-size:16px;line-height:1.5;color:var(--ink)}.d *{box-sizing:border-box}.d p{margin:0}
+.d h1,.d h2,.d h3{font-stretch:112%;letter-spacing:-.015em;margin:0;padding:0;line-height:1.1}
+.d h1{font-size:clamp(28px,3vw,38px);font-weight:800}.d h2{font-size:22px;font-weight:750;margin:14px 0 4px}
+.mute{color:var(--mute)}.lead{color:var(--mute);max-width:75ch;padding-top:8px}
+.foot{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:28px}
+
+/* Dashboard: headline band and sorting rack */
+.band{background:var(--plum);border-radius:6px;padding:32px 36px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:end}
+.d .band h1{font-size:clamp(30px,3.6vw,46px);max-width:19ch;text-wrap:balance}.band p{color:#d9ccff;padding-top:12px}
+.figs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:18px}
+.figs b{display:block;font-size:36px;line-height:1;font-weight:800;font-stretch:112%}.figs span{font-size:14px;color:#d9ccff}
+.head{display:flex;justify-content:space-between;align-items:end;gap:6px 20px;flex-wrap:wrap}
+.key{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:9px;height:14px;border-radius:2px 2px 0 0;margin-right:7px;vertical-align:-2px;background:#8f7cc4}
+.rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#0f0e11;border-radius:6px;padding:10px;gap:10px;margin-top:12px}
+.tray{background:var(--panel);border-radius:3px;padding:14px 16px 0;height:138px;display:flex;flex-direction:column;overflow:hidden;box-shadow:inset 0 10px 14px -10px #000}
+.name{display:flex;justify-content:space-between;gap:10px;font-weight:650;line-height:1.2}.name b{font-size:24px;font-weight:800;line-height:1}
+.name small{font-size:15px;font-weight:400;color:var(--mute);margin-left:10px}
+.slips{margin:auto -16px 0;padding-inline:16px;display:flex;align-items:end;gap:3px;height:62px;border-bottom:7px solid var(--line)}
+.slips i{flex:0 1 11px;height:42px;background:#8f7cc4;border-radius:2px 2px 0 0}
+.slips .w,.key .w{background:var(--wait)}.slips .u,.key .u{background:var(--urgent)}.slips .u{height:55px}
+.wide{grid-column:1/-1;height:108px;background:#1b1a1f}.wide .slips{height:52px}.wide .slips i{height:34px}.wide .slips .u{height:45px}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) 220px 125px;gap:18px;padding:13px 0;border-top:1px solid var(--line);align-items:baseline}
+.row p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Status always has a word next to its color */
+.tag{font-size:14px;font-weight:650;white-space:nowrap}.tag:before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:currentColor}
+.ok{color:var(--ok)}.wait{color:var(--wait)}.none{color:var(--mute)}.urg{color:var(--urgent)}.urg:before{border-radius:0;transform:rotate(45deg)}
+
+/* Routing slip: light paper on the dark desk */
+.slip{background:#f4f1f8;color:#1d1a24;border-radius:4px;padding:26px 28px 24px;box-shadow:0 14px 30px #0008}
+.slip .mute,.slip .to{color:#5d566b}.slip .to{font-size:14px}.d .slip h2{font-size:30px;font-weight:800;margin:3px 0 16px}
+.slip .ok{color:#14694e}.slip .wait{color:#855500}.slip .none{color:#5d566b}.slip .urg{color:#b3261a}
+.stamp{float:right;border:3px solid;border-radius:4px;padding:5px 11px;font-weight:800;font-stretch:112%;transform:rotate(-4deg);margin:0 0 8px 14px}
+.meter{position:relative;height:14px;background:#d9d2e6;border-radius:3px;margin:8px 0 40px}
+.meter i{position:absolute;inset:0 auto 0 0;background:#5f3fc0;border-radius:3px}.meter u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#1d1a24}
+.meter em{position:absolute;top:20px;font-size:13px;font-style:normal;transform:translateX(-50%);white-space:nowrap;color:#5d566b}
+.sec{border-top:1px dashed #a79fb8;padding-top:15px;margin-top:17px}.sec h3{font-size:16px;font-weight:750;margin-bottom:9px}
+.txt{line-height:1.75;max-height:330px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.txt mark{background:#d8caff;color:#1d1a24;padding:2px 3px;border-radius:2px;font-weight:650}.txt .hot{background:#ffc4bb}.txt .neg{background:#d3cedb;text-decoration:line-through}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 48px;gap:12px;align-items:center;padding:3px 0;font-size:15px}
+.bar i{display:block;height:12px;min-width:2px;background:#5f3fc0;border-radius:0 3px 3px 0}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1.2fr;gap:24px}.two .bar{grid-template-columns:minmax(0,130px) minmax(0,1fr) 44px}
+
+/* How it works, and bars on the dark ground */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--plum);border-radius:6px}.steps div{padding:22px}.steps div+div{border-left:1px solid #6b52ab}
+.steps h3{font-size:18px;font-weight:750}.steps p{color:#d9ccff;font-size:15px;padding-top:8px}
+.dark .bar{grid-template-columns:minmax(0,250px) minmax(0,1fr) 62px;font-size:16px;padding:6px 0}.dark .bar i{height:20px;background:#6f6780}
+.dark .me{font-weight:700}.dark .me i{background:var(--lilac)}
+@media(max-width:760px){
+.band,.two,.steps{grid-template-columns:minmax(0,1fr)}.band{padding:24px 20px}.figs{grid-template-columns:repeat(2,auto)}
+.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.tray{height:164px}.wide{height:150px}.name small{display:block;margin:4px 0 0}
+.steps div+div{border-left:0;border-top:1px solid #6b52ab}.row{grid-template-columns:minmax(0,1fr) auto}.row p{grid-column:1/-1;white-space:normal}
+.slip{padding:20px 18px}.d .slip h2{font-size:25px}.dark .bar{grid-template-columns:minmax(0,1fr) 62px}.dark .bar i{grid-row:2;grid-column:1/-1}}

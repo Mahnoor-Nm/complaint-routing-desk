@@ -1,0 +1,74 @@
+
+Loading data...
+Complaints in cleaned data:       195,317
+Held-out complaints removed:      519
+Available for training:           194,798
+Training complaints (90%):        175,318
+Calibration complaints (10%):     19,480
+
+Creating TF-IDF features...
+Training balanced SGD classifier...
+
+CALIBRATION SET (used only to choose the threshold)
+============================================================
+
+Threshold     Assigned   Precision   Coverage
+0.30             17563      82.86%     90.16%
+0.40             15226      86.39%     78.16%
+0.50             12299      90.21%     63.14%
+0.60              9228      93.44%     47.37%
+0.70              6499      95.41%     33.36%
+0.80              3769      96.79%     19.35%
+0.90               712      98.74%      3.66%
+
+Chosen threshold (highest coverage with >= 85% precision): 0.40
+
+============================================================
+HELD-OUT RESULTS - EXPERIMENTAL ML MODEL (not used in the app)
+============================================================
+Held-out complaints:  519
+Accuracy:             56.65%
+Macro precision:      62.00%
+Macro recall:         55.74%
+Macro F1:             51.57%
+
+PER-CATEGORY RESULTS (every complaint gets a prediction)
+============================================================
+                                                                              precision    recall  f1-score   support
+
+                                                     Bank account or service       0.34      0.73      0.46        30
+                                                 Checking or savings account       0.73      0.27      0.39        30
+                                                               Consumer Loan       0.43      0.90      0.58        30
+                                                                 Credit card       0.55      0.77      0.64        30
+                                                 Credit card or prepaid card       0.57      0.27      0.36        30
+                                                            Credit reporting       0.59      0.73      0.66        30
+Credit reporting, credit repair services, or other personal consumer reports       0.84      0.53      0.65        30
+                                                             Debt collection       0.48      0.83      0.61        30
+                          Money transfer, virtual currency, or money service       0.67      0.13      0.22        30
+                                                             Money transfers       0.59      0.73      0.66        30
+                                                                    Mortgage       0.67      0.93      0.78        30
+                                                     Other financial service       0.89      0.27      0.41        30
+                                                                 Payday loan       0.68      0.63      0.66        30
+                                   Payday loan, title loan, or personal loan       0.38      0.10      0.16        30
+                                                                Prepaid card       0.79      0.87      0.83        30
+                                                                Student loan       0.76      0.93      0.84        30
+                                                       Vehicle loan or lease       1.00      0.07      0.12        30
+                                                            Virtual currency       0.21      0.33      0.26         9
+
+                                                                    accuracy                           0.57       519
+                                                                   macro avg       0.62      0.56      0.52       519
+                                                                weighted avg       0.64      0.57      0.53       519
+
+AUTOMATIC ROUTING ON HELD-OUT SET
+============================================================
+Threshold 0.40 (chosen on calibration set):
+  Automatic assignments: 337 (219 correct, 118 wrong)
+  Automatic routing precision: 64.99%
+  Automatic routing coverage:  64.93%
+Threshold 0.40 (historical value):
+  Automatic assignments: 337 (219 correct, 118 wrong)
+  Automatic routing precision: 64.99%
+  Automatic routing coverage:  64.93%
+
+Predictions saved to: results\ml_predictions.csv
+Evaluation completed.

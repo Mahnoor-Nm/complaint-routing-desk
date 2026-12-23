@@ -1,0 +1,40 @@
+Training: 155,839  Validation: 38,959
+TF-IDF features: 200,000 (205s)
+
+======================================================================
+9-CATEGORY ML MODEL (Normalized product)
+======================================================================
+    sgd_logloss_a1e-5    validation macro-F1 77.26%
+    sgd_logloss_a3e-6    validation macro-F1 77.46%
+    sgd_logloss_a3e-5    validation macro-F1 76.04%
+    complement_nb        validation macro-F1 63.49%
+  chosen: sgd_logloss_a3e-6 (macro-F1 77.46%)
+    threshold  bal. precision  bal. coverage
+         0.30          78.02%         98.43%
+         0.40          80.20%         93.69%
+         0.50          82.80%         85.08%
+         0.60          86.20%         73.05%
+         0.70          89.44%         59.95%
+         0.80          92.26%         44.77%
+         0.90          95.96%         17.58%
+  chosen threshold 0.60 (validation precision 86.20%, coverage 73.05%)
+  saved: models\ml_9.joblib (16.5 MB, 462s)
+
+======================================================================
+18-CATEGORY ML MODEL (Product)
+======================================================================
+    sgd_logloss_a1e-5    validation macro-F1 54.70%
+    sgd_logloss_a3e-6    validation macro-F1 54.50%
+    sgd_logloss_a3e-5    validation macro-F1 54.92%
+    complement_nb        validation macro-F1 27.77%
+  chosen: sgd_logloss_a3e-5 (macro-F1 54.92%)
+    threshold  bal. precision  bal. coverage
+         0.30          67.69%         67.51%
+         0.40          75.73%         42.53%
+         0.50          83.50%         17.63%
+         0.60          89.46%          9.18%
+         0.70          92.60%          4.23%
+         0.80          95.47%          0.78%
+         0.90         100.00%          0.00%
+  chosen threshold 0.60 (validation precision 89.46%, coverage 9.18%)
+  saved: models\ml_18.joblib (30.3 MB, 1017s)

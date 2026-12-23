@@ -1,0 +1,75 @@
+Development complaints (519 held-out removed): 194,798
+  training:   155,839
+  validation: 38,959
+
+Counting terms in training data...
+Counting terms in validation data (for the final re-count)...
+  done in 66s
+
+======================================================================
+9-CATEGORY ROUTER (Normalized product)
+======================================================================
+Dictionary size / minimum count -> validation macro-F1 (best guess):
+    size  1000, min count  10: macro-F1 60.40%
+    size  1000, min count  20: macro-F1 62.83%
+    size  1500, min count  10: macro-F1 60.66%
+    size  1500, min count  20: macro-F1 68.35%
+    size  2500, min count  10: macro-F1 65.93%
+    size  2500, min count  20: macro-F1 69.04%
+    size  4000, min count  10: macro-F1 70.55%
+    size  4000, min count  20: macro-F1 67.04%
+  chosen: size 4000, min count 10 (macro-F1 70.55%)
+Softmax temperature (lowest balanced log-loss):
+    temperature    1: balanced log-loss 3.0156
+    temperature    2: balanced log-loss 1.8238
+    temperature    3: balanced log-loss 1.3949
+    temperature    4: balanced log-loss 1.2013
+    temperature    6: balanced log-loss 1.0803
+    temperature    8: balanced log-loss 1.0838
+    temperature   12: balanced log-loss 1.1830
+  chosen temperature: 6
+Review threshold (highest coverage with >= 85% balanced precision):
+    threshold  bal. precision  bal. coverage
+         0.30          75.97%         85.65%
+         0.40          79.34%         76.47%
+         0.50          82.05%         68.42%
+         0.60          84.25%         60.79%
+         0.70          86.42%         53.53%
+         0.80          88.74%         46.62%
+         0.90          91.25%         38.06%
+  chosen review threshold: 0.70 (validation precision 86.42%, coverage 53.53%)
+  saved: models\router_9.json
+
+======================================================================
+18-CATEGORY ROUTER (Product)
+======================================================================
+Dictionary size / minimum count -> validation macro-F1 (best guess):
+    size  1000, min count  10: macro-F1 32.56%
+    size  1000, min count  20: macro-F1 35.79%
+    size  1500, min count  10: macro-F1 35.83%
+    size  1500, min count  20: macro-F1 38.72%
+    size  2500, min count  10: macro-F1 39.02%
+    size  2500, min count  20: macro-F1 38.82%
+    size  4000, min count  10: macro-F1 41.24%
+    size  4000, min count  20: macro-F1 36.89%
+  chosen: size 4000, min count 10 (macro-F1 41.24%)
+Softmax temperature (lowest balanced log-loss):
+    temperature    1: balanced log-loss 7.1224
+    temperature    2: balanced log-loss 4.1122
+    temperature    3: balanced log-loss 3.0357
+    temperature    4: balanced log-loss 2.5384
+    temperature    6: balanced log-loss 2.1560
+    temperature    8: balanced log-loss 2.0543
+    temperature   12: balanced log-loss 2.0695
+  chosen temperature: 8
+Review threshold (highest coverage with >= 85% balanced precision):
+    threshold  bal. precision  bal. coverage
+         0.30          50.96%         58.67%
+         0.40          52.32%         48.52%
+         0.50          61.77%         34.56%
+         0.60          63.07%         27.71%
+         0.70          67.44%         20.97%
+         0.80          69.28%         15.15%
+         0.90          73.61%          9.95%
+  chosen review threshold: 0.90 (validation precision 73.61%, coverage 9.95%)
+  saved: models\router_18.json

@@ -1,0 +1,21 @@
+# Large data files, supplied separately (see README.md)
+dataset/cleaned_complaints.csv
+dataset/Consumer_Complaints.csv
+
+# Python environment and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local app data and old copies
+complaints.db
+complaints.db-*
+backups/
+*.zip
+
+# Local settings
+.claude/
+.streamlit/secrets.toml
+.env

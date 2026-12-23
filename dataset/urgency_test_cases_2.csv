@@ -1,0 +1,31 @@
+text,expected
+"Someone cleaned out my checking account last night and the bank is closed until Monday.",High
+"They are repossessing my car tomorrow morning even though I made the payment.",High
+"My purse was stolen and the thief is already using my credit card.",High
+"The sheriff is coming on Friday to put us out of our home.",High
+"I got a summons and must answer the lawsuit within five days.",High
+"I see unauthorized transactions on my account right now and nobody picks up the phone.",High
+"My wages are being garnished and I cannot buy food this week.",High
+"A scammer has my social security number and is opening credit cards today.",High
+"Our house goes to auction on the 5th and the lender will not return my calls.",High
+"My account was hacked and the money is leaving it as I write this.",High
+"The bank froze my account and my medicine has to be paid for today.",High
+"I am a victim of fraud and need the transfer blocked before it clears.",High
+"We received a foreclosure notice although our payments are up to date.",High
+"I did not open this loan; it is identity theft and the payments start this week.",High
+"Please stop the wire immediately, I sent it to the wrong person.",High
+"Nobody stole my card; I only want to change its design.",Normal
+"My card has not been stolen, it simply expired.",Normal
+"The bank confirmed there was no fraud and I just want the letter in writing.",Normal
+"I finished paying my student loan and would like a receipt.",Normal
+"The mobile app logs me out too often.",Normal
+"There is nothing urgent here, I am only asking how the interest is worked out.",Normal
+"The foreclosure was cancelled two years ago and I want my file corrected.",Normal
+"I was never a victim of identity theft, yet my report still carries an alert.",Normal
+"Your fraud department was very polite but the hold music is too loud.",Normal
+"My escrow statement arrived a month late.",Normal
+"I would like to know why my credit limit went down.",Normal
+"The debt collector used my old name in the letter.",Normal
+"My car loan payoff quote did not include the refund of the warranty.",Normal
+"The cheque book I ordered has the wrong branch address.",Normal
+"I read about unauthorized transactions in the news and want to know how you protect customers.",Normal

@@ -1,0 +1,29 @@
+Original product,Sub-product,Normalized product,Note
+Debt collection,(all),Debt collection,Unchanged / current name
+Mortgage,(all),Mortgage,Unchanged / current name
+Student loan,(all),Student loan,Unchanged / current name
+Credit reporting,(all),"Credit reporting, credit repair services, or other personal consumer reports",CFPB crosswalk
+"Credit reporting, credit repair services, or other personal consumer reports",(all),"Credit reporting, credit repair services, or other personal consumer reports",Unchanged / current name
+Credit card,(all),Credit card or prepaid card,CFPB crosswalk
+Credit card or prepaid card,(all),Credit card or prepaid card,Unchanged / current name
+Bank account or service,(all),Checking or savings account,CFPB crosswalk
+Checking or savings account,(all),Checking or savings account,Unchanged / current name
+Payday loan,(all),"Payday loan, title loan, or personal loan",CFPB crosswalk
+"Payday loan, title loan, or personal loan",(all),"Payday loan, title loan, or personal loan",Unchanged / current name
+Vehicle loan or lease,(all),Vehicle loan or lease,Unchanged / current name
+Money transfers,(all),"Money transfer, virtual currency, or money service",CFPB crosswalk
+Virtual currency,(all),"Money transfer, virtual currency, or money service",JUDGMENT-BASED (not an official CFPB mapping): CFPB names no legacy product for its new 'Virtual currency' sub-product; mapped by meaning to the product that now holds virtual currency.
+"Money transfer, virtual currency, or money service",(all),"Money transfer, virtual currency, or money service",Unchanged / current name
+Consumer Loan,Vehicle loan,Vehicle loan or lease,CFPB crosswalk
+Consumer Loan,Vehicle lease,Vehicle loan or lease,CFPB crosswalk
+Consumer Loan,Installment loan,"Payday loan, title loan, or personal loan",CFPB crosswalk
+Consumer Loan,Title loan,"Payday loan, title loan, or personal loan",CFPB crosswalk
+Consumer Loan,Pawn loan,"Payday loan, title loan, or personal loan",CFPB crosswalk
+Consumer Loan,Personal line of credit,"Payday loan, title loan, or personal loan",CFPB crosswalk
+Other financial service,Credit repair,"Credit reporting, credit repair services, or other personal consumer reports",CFPB crosswalk
+Other financial service,(all others),"Money transfer, virtual currency, or money service",CFPB crosswalk
+Prepaid card,Mobile wallet,"Money transfer, virtual currency, or money service",CFPB crosswalk
+Prepaid card,(all others),Credit card or prepaid card,CFPB crosswalk
+Bank account or service,Cashing a check without an account,Checking or savings account,"JUDGMENT-BASED (not an official CFPB mapping): CFPB dropped this sub-product without a new home; kept with its parent product (alternative: money services, since it involves check cashing)."
+Prepaid card,Other special purpose card,Credit card or prepaid card,JUDGMENT-BASED (not an official CFPB mapping): CFPB dropped this sub-product without a new home; kept with its parent product.
+Prepaid card,Transit card,Credit card or prepaid card,JUDGMENT-BASED (not an official CFPB mapping): CFPB dropped this sub-product without a new home; kept with its parent product.

@@ -20,13 +20,14 @@ Zendesk's older API tokens are not used, because accounts created since 28 July 
 ## 2. Fill in the settings file
 
 Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`, open the copy in
-Notepad and fill in the three values between the quotes:
+Notepad and type the three values between the quotes: the part of your address before
+`.zendesk.com`, the Identifier and the Secret.
 
 ```toml
 [zendesk]
-subdomain = "yourcompany"       # the part before .zendesk.com
-client_id = "resolveiq"         # Identifier
-client_secret = "paste it here" # Secret
+subdomain = "yourcompany"
+client_id = "resolveiq"
+client_secret = "paste the secret here"
 ```
 
 **Keep `secrets.toml` private.** Git ignores it. Never put it in the ZIP, a chat, a

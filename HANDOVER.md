@@ -31,7 +31,7 @@ dataset files: `evaluation_30.csv`, `urgency_test_cases.csv`,
 | Task | ZIP only | Also needs the CSV |
 |---|---|---|
 | Run and demo the app | Yes | |
-| Run the 29 tests and the urgency evaluation | Yes | |
+| Run the 39 tests and the urgency evaluation | Yes | |
 | Reproduce the final evaluation (`evaluate_final.py`) | | Yes |
 | Retrain (`build_router.py`, `build_ml.py`) | | Yes |
 
@@ -54,7 +54,7 @@ venv\Scripts\python.exe -m pytest -v
 venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-All 29 tests should pass, and the app opens at http://localhost:8501. Press
+All 39 tests should pass, and the app opens at http://localhost:8501. Press
 Ctrl+C in PowerShell to stop it. If Windows blocks a file the first time, run
 the command again.
 
@@ -106,7 +106,7 @@ To trace a result in code for the individual demo, follow:
 
 | You want to… | Edit |
 |---|---|
-| Add urgency phrases or negation words | `urgency.py` |
+| Add urgency phrases, filler words or negation words | `urgency.py`, then run the tests and `evaluate_urgency.py` |
 | Change how keyword weights are learned | `build_router.py`, then run it again |
 | Change the label mapping | `category_mapping.py` (keep the reasons in `NOTES`) |
 | Change the look of the app | `.streamlit/config.toml` (widget colors) and `static/theme.css` (everything else) |

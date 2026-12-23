@@ -12,7 +12,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from urgency import CLAUSE_BREAK, URGENCY_PHRASES, detect_urgency
+from urgency import find_phrases
 
 
 CSS_PATH = Path(__file__).parent / "static" / "theme.css"
@@ -85,7 +85,7 @@ def highlight(text, terms=()):
     """Complaint text as HTML with its evidence marked.
 
     Purple: words of the decisive keywords. Red: urgent phrases.
-    Struck through: urgent phrases cancelled by a negation.
+    Struck through: urgent phrases that do not count (negated or resolved).
     """
     kind = [""] * len(text)
 
@@ -98,12 +98,8 @@ def highlight(text, terms=()):
                 start, end = match.span(group)
                 kind[start:end] = ["word"] * (end - start)
 
-    for phrase in URGENCY_PHRASES:
-        for match in re.finditer(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text, re.IGNORECASE):
-            clause = re.split(CLAUSE_BREAK, text[:match.end()].lower())[-1]
-            urgent = phrase in detect_urgency(clause)[1]
-            start, end = match.span()
-            kind[start:end] = ["hot" if urgent else "neg"] * (end - start)
+    for _, start, end, counts in find_phrases(text):
+        kind[start:end] = ["hot" if counts else "neg"] * (end - start)
 
     # Join neighbours of the same kind across single spaces.
     for i in range(1, len(text) - 1):
@@ -119,13 +115,11 @@ def highlight(text, terms=()):
     return "".join(parts)
 
 
-def negated_phrases(text):
-    """Urgency phrases that appear in the text but were cancelled."""
-    found = detect_urgency(text)[1]
-    return [
-        phrase for phrase in URGENCY_PHRASES
-        if phrase not in found and re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text.lower())
-    ]
+def cancelled_phrases(text):
+    """Urgency phrases that appear in the text but never count."""
+    found = find_phrases(text)
+    counted = {phrase for phrase, _, _, counts in found if counts}
+    return list(dict.fromkeys(phrase for phrase, _, _, _ in found if phrase not in counted))
 
 
 def slip(number, heading, status, confidence, threshold, text, terms, urgent_phrases,
@@ -146,11 +140,11 @@ def slip(number, heading, status, confidence, threshold, text, terms, urgent_phr
         '<p class="mute">No dictionary keywords matched this complaint.</p>')
     parts.append(f'<div class="sec"><h3>Decisive keywords and their weights</h3>{keywords}</div>')
 
-    cancelled = negated_phrases(text)
+    cancelled = cancelled_phrases(text)
     if urgent_phrases:
         urgency = f'<span class="tag urg">High</span><p class="mute">Found: {escape(", ".join(urgent_phrases))}</p>'
     elif cancelled:
-        urgency = ('<span class="tag none">Normal</span><p class="mute">Cancelled by a negation: '
+        urgency = ('<span class="tag none">Normal</span><p class="mute">Mentioned, but negated or not a current problem: '
                    f'{escape(", ".join(cancelled))}</p>')
     else:
         urgency = '<span class="tag none">Normal</span><p class="mute">No urgent phrases found.</p>'

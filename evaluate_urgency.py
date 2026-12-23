@@ -2,7 +2,9 @@
 Evaluate the urgency detector separately (as the assignment asks),
 on two sets of 30 hand-written test sentences:
   set 1: dataset/urgency_test_cases.csv
-  set 2: dataset/urgency_test_cases_2.csv (saved before it was scored)
+  set 2: dataset/urgency_test_cases_2.csv
+Both were seen while improving version 2 of the detector. A final set,
+dataset/urgency_test_cases_final.csv, is reported too once the team has written it.
 
 Compares the real detector (with negation handling) against a
 simple baseline: the same phrase list WITHOUT negation handling.
@@ -11,25 +13,29 @@ Run from the project folder:
     python evaluate_urgency.py
 """
 
+import os
 import re
 
 import pandas as pd
 
-from urgency import URGENCY_PHRASES, detect_urgency
+from urgency import URGENCY_PHRASES, detect_urgency, phrase_pattern
 
 
 CASE_SETS = [
-    ("Set 1: 30 cases written on 17 December, after the detector",
+    ("Set 1 (development): 30 cases, written after the first detector",
      "dataset/urgency_test_cases.csv"),
-    ("Set 2: 30 fresh cases written on 23 December, before any further change",
+    ("Set 2 (development): 30 cases of 23 December; scored fresh once with version 1 "
+     "(F1 48.0%), then used to improve version 2",
      "dataset/urgency_test_cases_2.csv"),
 ]
+FINAL_SET = ("Final set: written by the team without looking at the phrase list",
+             "dataset/urgency_test_cases_final.csv")
 
 
 def detect_without_negation(text):
     text = text.lower()
     for phrase in URGENCY_PHRASES:
-        if re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text):
+        if re.search(phrase_pattern(phrase), text):
             return "High"
     return "Normal"
 
@@ -81,6 +87,11 @@ def report(title, path):
 def main():
     for title, path in CASE_SETS:
         report(title, path)
+    title, path = FINAL_SET
+    if os.path.exists(path):
+        report(title, path)
+    else:
+        print(f"Final set: still to be written ({path}).")
 
 
 if __name__ == "__main__":

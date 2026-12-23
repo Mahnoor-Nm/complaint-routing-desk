@@ -1,35 +1,23 @@
 ========================================================================
-Set 1: 30 cases written on 17 December, after the detector
+Set 1 (development): 30 cases, written after the first detector
 URGENCY DETECTION (30 hand-written cases, 16 High / 14 Normal)
 ========================================================================
 Method                               Accuracy    Prec.   Recall       F1
-Baseline: phrases, no negation          80.0%    75.0%    93.8%    83.3%
-Detector with negation handling         93.3%   100.0%    87.5%    93.3%
+Baseline: phrases, no negation          83.3%    76.2%   100.0%    86.5%
+Detector with negation handling         96.7%   100.0%    93.8%    96.8%
 
 Cases the detector gets wrong:
-  expected High   got Normal | My account was suspended without warning and I cannot pay bills.
   expected High   got Normal | I received a credit card I did not apply for and suspect fraud.
 
 ========================================================================
-Set 2: 30 fresh cases written on 23 December, before any further change
+Set 2 (development): 30 cases of 23 December; scored fresh once with version 1 (F1 48.0%), then used to improve version 2
 URGENCY DETECTION (30 hand-written cases, 15 High / 15 Normal)
 ========================================================================
 Method                               Accuracy    Prec.   Recall       F1
-Baseline: phrases, no negation          46.7%    46.2%    40.0%    42.9%
-Detector with negation handling         56.7%    60.0%    40.0%    48.0%
+Baseline: phrases, no negation          73.3%    65.2%   100.0%    78.9%
+Detector with negation handling         96.7%    93.8%   100.0%    96.8%
 
 Cases the detector gets wrong:
-  expected High   got Normal | Someone cleaned out my checking account last night and the bank is closed until Monday.
-  expected High   got Normal | They are repossessing my car tomorrow morning even though I made the payment.
-  expected High   got Normal | The sheriff is coming on Friday to put us out of our home.
-  expected High   got Normal | I got a summons and must answer the lawsuit within five days.
-  expected High   got Normal | My wages are being garnished and I cannot buy food this week.
-  expected High   got Normal | A scammer has my social security number and is opening credit cards today.
-  expected High   got Normal | Our house goes to auction on the 5th and the lender will not return my calls.
-  expected High   got Normal | My account was hacked and the money is leaving it as I write this.
-  expected High   got Normal | The bank froze my account and my medicine has to be paid for today.
-  expected Normal got High   | There is nothing urgent here, I am only asking how the interest is worked out.
-  expected Normal got High   | The foreclosure was cancelled two years ago and I want my file corrected.
-  expected Normal got High   | Your fraud department was very polite but the hold music is too loud.
   expected Normal got High   | I read about unauthorized transactions in the news and want to know how you protect customers.
 
+Final set: still to be written (dataset/urgency_test_cases_final.csv).

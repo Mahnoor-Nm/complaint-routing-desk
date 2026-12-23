@@ -144,32 +144,54 @@ threshold tables are in `results/final_evaluation_output.txt`. Validation logs:
 
 ### Urgency detection (tested separately; two sets of 30 hand-written cases)
 
+**How version 2 works** (`urgency.py`, 23 December 2026):
+
+- It looks for a list of phrases in five groups: the writer says it is urgent, theft
+  and fraud, losing a home or car, court and wages, and no access to money.
+- Up to two filler words may stand inside a phrase, so "account hacked" also finds
+  "account was hacked".
+- A negation word earlier in the same clause cancels a phrase. Version 2 knows more
+  of them, such as "nothing" and "hasn't".
+- A phrase does not count if it only names an office ("fraud department") or a
+  finished problem ("foreclosure was cancelled").
+
+**The only fresh score so far is version 1 on set 2:**
+
+| Detector | Cases | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| Version 1 | Set 2, scored once before any change | **56.7%** | 60.0% | 40.0% | **48.0%** |
+
+**Development results for version 2.** Both sets were seen while improving it, so
+these numbers show progress, not how well it does on new complaints:
+
 | Set | Method | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|---|
-| Set 1 | Same phrases without negation handling | 80.0% | 75.0% | 93.8% | 83.3% |
-| Set 1 | Detector with negation handling | 93.3% | 100.0% | 87.5% | 93.3% |
-| Set 2 | Same phrases without negation handling | 46.7% | 46.2% | 40.0% | 42.9% |
-| Set 2 | **Detector with negation handling** | **56.7%** | **60.0%** | **40.0%** | **48.0%** |
+| Set 1 | Same phrases without negation handling | 83.3% | 76.2% | 100.0% | 86.5% |
+| Set 1 | Detector version 2 | 96.7% | 100.0% | 93.8% | 96.8% |
+| Set 2 | Same phrases without negation handling | 73.3% | 65.2% | 100.0% | 78.9% |
+| Set 2 | Detector version 2 | 96.7% | 93.8% | 100.0% | 96.8% |
+
+The final score will come from 30 new cases, written by the team without looking at
+the phrase list (`dataset/urgency_test_cases_final.csv`, still to be written).
 
 - **Set 1** (`dataset/urgency_test_cases.csv`, 16 High / 14 Normal) was written
-  after the detector existed.
+  after the first detector existed. Version 1 scored 93.3% accuracy on it.
 - **Set 2** (`dataset/urgency_test_cases_2.csv`, 15 High / 15 Normal) was written by
-  Claude (AI assistant) on 23 December 2026, before any further change to the
-  detector, and scored once. Its author had already seen the phrase list, so it
-  is fresh but not blind.
+  Claude (AI assistant) on 23 December 2026, before version 2. Its author had
+  already seen the version 1 phrase list, so it was fresh but not blind.
 - Labelling rule for set 2: High means money, identity or a home or car is at risk
   right now, or a legal deadline is close. Everything else is Normal.
 
-Set 2 is much harder for the detector, so set 1 alone makes it look better than it
-is. Its 13 mistakes on set 2:
+**Two known mistakes remain:**
 
-- **Missed (9):** a drained checking account, a car repossession, a sheriff's
-  eviction visit, a lawsuit summons, garnished wages, a scammer using a social
-  security number, a house auction, "my account was hacked", and a frozen account.
-  None of these contain a listed phrase in the exact form the detector looks for.
-- **False alarms (4):** "nothing urgent here" ("nothing" is not a negation word), a
-  foreclosure cancelled two years ago, "your fraud department", and unauthorized
-  transactions read about in the news. The phrase is there, but nothing is at risk now.
+- Missed: "I received a credit card I did not apply for and suspect fraud." The
+  earlier "not" cancels "fraud".
+- False alarm: "I read about unauthorized transactions in the news and want to know
+  how you protect customers." The phrase is there, but nothing is at risk.
+
+On a random sample of 6,000 real complaints from the Kaggle file, version 1 flagged
+21.8% as urgent and version 2 flags 24.0%. This shows how often it fires, not how
+accurate it is, because those complaints have no urgency labels.
 
 ### Two mistakes, and one improvement
 
@@ -245,7 +267,7 @@ The app has five pages, listed in the menu at the top:
 
 ## Run the tests and evaluations
 
-The 29 automated tests:
+The 39 automated tests:
 
 ```powershell
 venv\Scripts\python.exe -m pytest -v
@@ -266,7 +288,7 @@ venv\Scripts\python.exe evaluate_final.py
 
 The tests cover preprocessing, routing, decisive keywords, confidence, ties,
 review, unassigned, empty and invalid input, the category mapping, the
-stolen/not-stolen urgency cases, negation scope, SQLite persistence, the review
+stolen/not-stolen urgency cases, negation scope, the version 2 urgency rules, SQLite persistence, the review
 queue, and upgrading an old database.
 
 ## Limitations
@@ -277,12 +299,12 @@ queue, and upgrading an old database.
   four rows the mapping is our own judgment (see above).
 - "Checking or savings account" (F1 0.53), "Credit card or prepaid card" (0.53) and
   "Debt collection" (0.55) are the router's weakest normalized categories.
-- The urgency detector only knows a fixed list of phrases. It scored 93.3% on set 1,
-  which was written after the detector existed, but only 56.7% on the 30 fresh cases
-  in set 2, where it missed 9 of the 15 urgent complaints. Set 2 is the more realistic
-  estimate, although its author had seen the phrase list. Known misses in set 1:
-  "account was suspended", and "did not apply … suspect fraud", where the earlier
-  "not" wrongly cancels "fraud".
+- The urgency detector only knows a fixed list of phrases, so it misses urgent
+  complaints worded differently. Version 1 scored only 56.7% on 30 fresh cases.
+  Version 2 scores 96.7% on the same cases, but it was improved using them, so its
+  score on new complaints is not known yet and is likely to be lower.
+- A "not" earlier in the clause can wrongly cancel a real problem. For example, "The
+  bank did not refund my stolen money" is marked Normal.
 - The test set is evenly spread across categories, unlike real complaint traffic.
   Real-world accuracy would weight the large categories more.
 
@@ -295,7 +317,7 @@ queue, and upgrading an old database.
 | `router.py`, `text_processing.py`, `models/router_*.json` | Keyword router v2 and its dictionaries |
 | `build_router.py` | Learns the dictionaries and thresholds (development data only) |
 | `ml_model.py`, `build_ml.py`, `models/ml_*.joblib` | Experimental ML second opinion |
-| `urgency.py` | Urgency phrase matcher with negation handling |
+| `urgency.py` | Urgency phrase matcher (version 2) with negation handling |
 | `database.py` | SQLite storage, review queue, automatic upgrade of old databases |
 | `category_mapping.py`, `category_mapping.csv` | 18 → 9 label mapping |
 | `clean_dataset.py`, `prepare_evaluation_set.py` | Data cleaning and the held-out set |

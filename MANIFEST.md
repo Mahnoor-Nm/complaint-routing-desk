@@ -7,7 +7,7 @@ The handover package is two files:
 
 | File | Size | Contents |
 |---|---|---|
-| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 63 files in one `Complaint_Routing_Desk` folder |
+| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 66 files in one `Complaint_Routing_Desk` folder |
 | `cleaned_complaints.csv` | 257 MB | Cleaned dataset, supplied separately. Copy it into `dataset/` to retrain or to run `evaluate_final.py` |
 
 SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
@@ -21,7 +21,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 |---|---|---|
 | `app.py` | 2 KB | App entry point |
 | `ui_shared.py` | 3 KB | Shared app helpers; loads the models once |
-| `ui_design.py` | 7 KB | Drawing helpers for the look of the app |
+| `ui_design.py` | 6 KB | Drawing helpers for the look of the app |
 | `static/theme.css` | 7 KB | Styles |
 | `static/logo.svg` | 1 KB | Logo |
 | `static/archivo.woff2` | 90 KB | Archivo font |
@@ -33,7 +33,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `app_pages/about.py` | 4 KB | How it works page |
 | `router.py` | 5 KB | Keyword router version 2 (the assessed method) |
 | `text_processing.py` | 2 KB | Text cleaning and phrase extraction |
-| `urgency.py` | 2 KB | Urgency detection with negation |
+| `urgency.py` | 4 KB | Urgency detection with negation, version 2 |
 | `database.py` | 6 KB | SQLite storage and review queue |
 | `ml_model.py` | 1 KB | Loads the ML second opinion |
 | `category_mapping.py` | 6 KB | 18 to 9 category mapping |
@@ -56,21 +56,23 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 |---|---|---|
 | `dataset/evaluation_30.csv` | 598 KB | 519 held-out test complaints |
 | `dataset/urgency_test_cases.csv` | 2 KB | 30 urgency test cases (set 1) |
-| `dataset/urgency_test_cases_2.csv` | 2 KB | 30 fresh urgency test cases (set 2) |
+| `dataset/urgency_test_cases_2.csv` | 2 KB | 30 urgency test cases (set 2) |
 | `dataset/dev_split.csv` | 3.1 MB | Training/validation split |
 
-### Settings and documents (6 files)
+### Settings and documents (8 files)
 
 | File | Size | Purpose |
 |---|---|---|
 | `MANIFEST.md` | - | This file list |
-| `README.md` | 18 KB | Project documentation and results |
+| `README.md` | 19 KB | Project documentation and results |
 | `HANDOVER.md` | 7 KB | Handover notes and setup steps |
 | `requirements.txt` | 1 KB | Package versions to install |
 | `pytest.ini` | 1 KB | Test settings |
 | `.streamlit/config.toml` | 1 KB | App theme |
+| `.gitignore` | 1 KB | Files that git leaves out |
+| `.gitattributes` | 1 KB | Keeps git from changing line endings |
 
-### Training, evaluation and tests (9 files)
+### Training, evaluation and tests (10 files)
 
 | File | Size | Purpose |
 |---|---|---|
@@ -83,6 +85,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `experiments/router_variants.py` | 3 KB | Validation-only experiment |
 | `tests/test_v1_router_urgency_db.py` | 5 KB | Automated tests |
 | `tests/test_v2_router_mapping_review.py` | 7 KB | Automated tests |
+| `tests/test_urgency_v2.py` | 2 KB | Automated tests for urgency version 2 |
 
 ### Saved results (19 files)
 
@@ -106,7 +109,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `results/router_validation.txt` | 4 KB | Saved result or log |
 | `results/router_variants.txt` | 1 KB | Saved result or log |
 | `results/test_output.txt` | 3 KB | Saved result or log |
-| `results/urgency_evaluation_output.txt` | 3 KB | Saved result or log |
+| `results/urgency_evaluation_output.txt` | 1 KB | Saved result or log |
 
 There is no separate vectorizer file: each `.joblib` file holds both the TF-IDF
 vectorizer and the classifier.

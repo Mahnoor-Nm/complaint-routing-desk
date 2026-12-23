@@ -119,13 +119,17 @@ def ticket_content(row):
         heading = "Department not decided"
         department = (f"Not decided yet. Suggested: {' or '.join(suggestions)}" if suggestions
                       else "Not decided yet. Too little evidence for any category")
-        evidence = keywords.get(suggestions[0], []) if suggestions else []
+        # Unassigned: show the strongest evidence, as the app's routing slip does.
+        scores = json.loads(row["scores"] or "{}")
+        strongest = suggestions[0] if suggestions else max(scores, key=scores.get, default=None)
+        evidence = keywords.get(strongest, [])
         tags = ["needs_review"]
 
     lines = [row["complaint"], "", "--- ResolveIQ analysis ---", f"Department: {department}"]
     if row["confidence"] is not None:
         lines.append(f"Router confidence: {row['confidence']:.0%}")
-    lines.append(f"Deciding keywords: {', '.join(evidence[:8]) or 'none'}")
+    label = "Deciding keywords" if row["category"] else "Strongest keywords, still too weak"
+    lines.append(f"{label}: {', '.join(evidence[:8]) or 'none'}")
     lines.append(f"Priority: {'High' if high else 'Normal'}"
                  + (f" (found: {', '.join(urgent_phrases)})" if urgent_phrases else ""))
     lines.append(f"ResolveIQ complaint #{row['id']}, received {row['created_at']}")

@@ -82,6 +82,7 @@ def test_urgent_complaint_is_sent_before_review_and_updated_after(fake, settings
     assert fake.tickets[0]["priority"] == "high"
     assert "needs_review" in fake.tickets[0]["tags"]
     assert "Not decided yet" in fake.tickets[0]["comment"]["body"]
+    assert "still too weak: bank account, " in fake.tickets[0]["comment"]["body"]
 
     resolve_review(number, "Checking or savings account", path=db)
     tickets.submit(number, db)

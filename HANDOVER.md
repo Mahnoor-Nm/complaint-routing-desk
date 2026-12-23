@@ -21,9 +21,9 @@ You should have **two files**:
 
 **Inside the ZIP:** the app, the trained models (`models/`), settings
 (`.streamlit/`, `requirements.txt`), the styles and logo (`static/`), the tests, the
-training and evaluation scripts, the saved results, the documents, and four small
+training and evaluation scripts, the saved results, the documents, and five small
 dataset files: `evaluation_30.csv`, `urgency_test_cases.csv`,
-`urgency_test_cases_2.csv` and `dev_split.csv`.
+`urgency_test_cases_2.csv`, `urgency_test_cases_final.csv` and `dev_split.csv`.
 `MANIFEST.md` lists every file.
 
 **Do you need `cleaned_complaints.csv`?**

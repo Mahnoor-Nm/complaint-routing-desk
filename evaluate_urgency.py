@@ -1,10 +1,11 @@
 """
 Evaluate the urgency detector separately (as the assignment asks),
-on two sets of 30 hand-written test sentences:
+on three sets of 30 test sentences:
   set 1: dataset/urgency_test_cases.csv
   set 2: dataset/urgency_test_cases_2.csv
-Both were seen while improving version 2 of the detector. A final set,
-dataset/urgency_test_cases_final.csv, is reported too once the team has written it.
+  final set: dataset/urgency_test_cases_final.csv
+Sets 1 and 2 were seen while improving version 2 of the detector. The final set
+was scored once, after version 2 was finished.
 
 Compares the real detector (with negation handling) against a
 simple baseline: the same phrase list WITHOUT negation handling.
@@ -28,7 +29,7 @@ CASE_SETS = [
      "(F1 48.0%), then used to improve version 2",
      "dataset/urgency_test_cases_2.csv"),
 ]
-FINAL_SET = ("Final set: written by the team without looking at the phrase list",
+FINAL_SET = ("Final set: 30 cases labelled by the team, scored once with version 2",
              "dataset/urgency_test_cases_final.csv")
 
 

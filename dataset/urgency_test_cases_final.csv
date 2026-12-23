@@ -1,0 +1,31 @@
+id,text,expected
+C001,"Someone transferred money out of my account without my permission this morning.",High
+C002,"I noticed a spelling mistake in my monthly bank statement.",Normal
+C003,"My identity documents were stolen from my car and someone is trying to use them.",High
+C004,"I would like to change the email address associated with my account.",Normal
+C005,"My house door was forced open and my belongings are missing.",High
+C006,"I received two copies of the same monthly statement.",Normal
+C007,"My car was stolen from the parking area and I cannot locate it.",High
+C008,"The branch staff gave me incorrect information about account opening hours.",Normal
+C009,"Someone has taken control of my bank account and is withdrawing my savings.",High
+C010,"I have been charged a small maintenance fee that I do not understand.",Normal
+C011,"My landlord has threatened to lock me out of my home tonight despite my valid tenancy agreement.",High
+C012,"I want to update my residential address in the customer profile.",Normal
+C013,"My payment card is missing and unauthorized purchases are appearing on it.",High
+C014,"The ATM receipt printed with faded and unreadable text.",Normal
+C015,"I received a court notice requiring a response by tomorrow regarding my property.",High
+C016,"My online banking page takes too long to load during the evening.",Normal
+C017,"Someone has copied my identity and is taking loans in my name.",High
+C018,"I would like a copy of my previous year's transaction history.",Normal
+C019,"My vehicle's brakes failed while driving and the repair centre refuses to take responsibility.",High
+C020,"The bank's mobile application keeps logging me out unexpectedly.",Normal
+C021,"My home has a major water leak and the electrical wiring is getting wet.",High
+C022,"I received an incorrect promotional message about a savings account.",Normal
+C023,"My salary was deposited into the wrong account and I cannot access the money needed for rent today.",High
+C024,"I want to know the procedure for closing an inactive savings account.",Normal
+C025,"A person is threatening to sell my house using forged ownership documents.",High
+C026,"The customer service representative was rude when I asked about my statement.",Normal
+C027,"My insurance claim for an accident has been rejected and the appeal deadline is tomorrow.",High
+C028,"I would like to request a replacement for my damaged cheque book.",Normal
+C029,"Someone has gained access to my digital identity and is attempting to access my financial accounts.",High
+C030,"My monthly bill contains an incorrect description of a completed transaction.",Normal

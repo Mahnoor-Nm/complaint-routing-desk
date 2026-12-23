@@ -142,7 +142,7 @@ Per-category F1, confusion matrices (`results/final_confusion_*.csv`) and
 threshold tables are in `results/final_evaluation_output.txt`. Validation logs:
 `results/router_validation.txt`, `results/ml_validation.txt`.
 
-### Urgency detection (tested separately; two sets of 30 hand-written cases)
+### Urgency detection (tested separately; three sets of 30 cases)
 
 **How version 2 works** (`urgency.py`, 23 December 2026):
 
@@ -155,14 +155,43 @@ threshold tables are in `results/final_evaluation_output.txt`. Validation logs:
 - A phrase does not count if it only names an office ("fraud department") or a
   finished problem ("foreclosure was cancelled").
 
-**The only fresh score so far is version 1 on set 2:**
+**Main result: the final set, scored once with version 2**
+(`dataset/urgency_test_cases_final.csv`, 15 High / 15 Normal)
 
-| Detector | Cases | Accuracy | Precision | Recall | F1 |
-|---|---|---|---|---|---|
-| Version 1 | Set 2, scored once before any change | **56.7%** | 60.0% | 40.0% | **48.0%** |
+| Method | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Same phrases without negation handling | 56.7% | 100.0% | 13.3% | 23.5% |
+| **Detector version 2** | **56.7%** | **100.0%** | **13.3%** | **23.5%** |
 
-**Development results for version 2.** Both sets were seen while improving it, so
-these numbers show progress, not how well it does on new complaints:
+The detector raised no false alarms, but it found only 2 of the 15 urgent complaints.
+A fixed phrase list misses urgent situations that are described in other words. For
+example, it knows "unauthorized charges" but not "unauthorized purchases".
+
+All 13 mistakes are urgent complaints marked Normal:
+
+- "Someone transferred money out of my account without my permission this morning."
+- "My house door was forced open and my belongings are missing."
+- "Someone has taken control of my bank account and is withdrawing my savings."
+- "My landlord has threatened to lock me out of my home tonight despite my valid tenancy agreement."
+- "My payment card is missing and unauthorized purchases are appearing on it."
+- "I received a court notice requiring a response by tomorrow regarding my property."
+- "Someone has copied my identity and is taking loans in my name."
+- "My vehicle's brakes failed while driving and the repair centre refuses to take responsibility."
+- "My home has a major water leak and the electrical wiring is getting wet."
+- "My salary was deposited into the wrong account and I cannot access the money needed for rent today."
+- "A person is threatening to sell my house using forged ownership documents."
+- "My insurance claim for an accident has been rejected and the appeal deadline is tomorrow."
+- "Someone has gained access to my digital identity and is attempting to access my financial accounts."
+
+How this set was made: the team supplied the 30 cases and their labels on 23 December
+2026, after version 2 was finished. The cases had already been typed into the app
+before the labelled list was sent, so the detector's output on them was visible. The
+set was scored once, and the detector, cases and labels were not changed afterwards.
+
+Who wrote the cases: to be completed by the team.
+
+**Development results.** Sets 1 and 2 were seen while improving version 2, so these
+numbers show progress, not how well it does on new complaints:
 
 | Set | Method | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|---|
@@ -170,9 +199,7 @@ these numbers show progress, not how well it does on new complaints:
 | Set 1 | Detector version 2 | 96.7% | 100.0% | 93.8% | 96.8% |
 | Set 2 | Same phrases without negation handling | 73.3% | 65.2% | 100.0% | 78.9% |
 | Set 2 | Detector version 2 | 96.7% | 93.8% | 100.0% | 96.8% |
-
-The final score will come from 30 new cases, written by the team without looking at
-the phrase list (`dataset/urgency_test_cases_final.csv`, still to be written).
+| Set 2 | Version 1, scored once before any change | 56.7% | 60.0% | 40.0% | 48.0% |
 
 - **Set 1** (`dataset/urgency_test_cases.csv`, 16 High / 14 Normal) was written
   after the first detector existed. Version 1 scored 93.3% accuracy on it.
@@ -182,7 +209,7 @@ the phrase list (`dataset/urgency_test_cases_final.csv`, still to be written).
 - Labelling rule for set 2: High means money, identity or a home or car is at risk
   right now, or a legal deadline is close. Everything else is Normal.
 
-**Two known mistakes remain:**
+**Version 2's two remaining mistakes on sets 1 and 2:**
 
 - Missed: "I received a credit card I did not apply for and suspect fraud." The
   earlier "not" cancels "fraud".
@@ -273,7 +300,7 @@ The 39 automated tests:
 venv\Scripts\python.exe -m pytest -v
 ```
 
-Urgency on both sets of 30 hand-written cases:
+Urgency on all three sets of 30 cases:
 
 ```powershell
 venv\Scripts\python.exe evaluate_urgency.py
@@ -300,9 +327,10 @@ queue, and upgrading an old database.
 - "Checking or savings account" (F1 0.53), "Credit card or prepaid card" (0.53) and
   "Debt collection" (0.55) are the router's weakest normalized categories.
 - The urgency detector only knows a fixed list of phrases, so it misses urgent
-  complaints worded differently. Version 1 scored only 56.7% on 30 fresh cases.
-  Version 2 scores 96.7% on the same cases, but it was improved using them, so its
-  score on new complaints is not known yet and is likely to be lower.
+  complaints worded differently. On the final set it found only 2 of 15 urgent
+  complaints (recall 13.3%, accuracy 56.7%). "Normal" therefore does not mean a
+  complaint is safe to leave: a person should still read it. The 96.7% on sets 1 and 2
+  comes from cases that were used to improve it.
 - A "not" earlier in the clause can wrongly cancel a real problem. For example, "The
   bank did not refund my stolen money" is marked Normal.
 - The test set is evenly spread across categories, unlike real complaint traffic.
@@ -322,7 +350,7 @@ queue, and upgrading an old database.
 | `category_mapping.py`, `category_mapping.csv` | 18 → 9 label mapping |
 | `clean_dataset.py`, `prepare_evaluation_set.py` | Data cleaning and the held-out set |
 | `evaluate_final.py`, `evaluate_urgency.py` | Final evaluations |
-| `dataset/urgency_test_cases.csv`, `dataset/urgency_test_cases_2.csv` | Urgency test cases, sets 1 and 2 |
+| `dataset/urgency_test_cases.csv`, `dataset/urgency_test_cases_2.csv`, `dataset/urgency_test_cases_final.csv` | Urgency test cases: sets 1 and 2, and the final set |
 | `router_v1.py`, `category_keywords.py` | Version 1 router (hand-written lists), used for comparison and tests |
 | `experiments/` | Validation-only experiments |
 | `tests/` | Automated tests |

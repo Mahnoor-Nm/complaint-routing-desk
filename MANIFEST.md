@@ -7,7 +7,7 @@ The handover package is two files:
 
 | File | Size | Contents |
 |---|---|---|
-| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 66 files in one `Complaint_Routing_Desk` folder |
+| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 67 files in one `Complaint_Routing_Desk` folder |
 | `cleaned_complaints.csv` | 257 MB | Cleaned dataset, supplied separately. Copy it into `dataset/` to retrain or to run `evaluate_final.py` |
 
 SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
@@ -50,13 +50,14 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `models/router_18.json` | 1.3 MB | Final evaluation: router, 18 categories |
 | `models/ml_18.joblib` | 30.3 MB | Final evaluation: vectorizer and classifier, 18 categories |
 
-### Dataset (4 files)
+### Dataset (5 files)
 
 | File | Size | Purpose |
 |---|---|---|
 | `dataset/evaluation_30.csv` | 598 KB | 519 held-out test complaints |
 | `dataset/urgency_test_cases.csv` | 2 KB | 30 urgency test cases (set 1) |
 | `dataset/urgency_test_cases_2.csv` | 2 KB | 30 urgency test cases (set 2) |
+| `dataset/urgency_test_cases_final.csv` | 3 KB | 30 urgency test cases labelled by the team (final set) |
 | `dataset/dev_split.csv` | 3.1 MB | Training/validation split |
 
 ### Settings and documents (8 files)
@@ -64,7 +65,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | File | Size | Purpose |
 |---|---|---|
 | `MANIFEST.md` | - | This file list |
-| `README.md` | 19 KB | Project documentation and results |
+| `README.md` | 20 KB | Project documentation and results |
 | `HANDOVER.md` | 7 KB | Handover notes and setup steps |
 | `requirements.txt` | 1 KB | Package versions to install |
 | `pytest.ini` | 1 KB | Test settings |
@@ -109,7 +110,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `results/router_validation.txt` | 4 KB | Saved result or log |
 | `results/router_variants.txt` | 1 KB | Saved result or log |
 | `results/test_output.txt` | 3 KB | Saved result or log |
-| `results/urgency_evaluation_output.txt` | 1 KB | Saved result or log |
+| `results/urgency_evaluation_output.txt` | 3 KB | Saved result or log |
 
 There is no separate vectorizer file: each `.joblib` file holds both the TF-IDF
 vectorizer and the classifier.

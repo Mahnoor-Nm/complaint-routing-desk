@@ -20,4 +20,26 @@ Detector with negation handling         96.7%    93.8%   100.0%    96.8%
 Cases the detector gets wrong:
   expected Normal got High   | I read about unauthorized transactions in the news and want to know how you protect customers.
 
-Final set: still to be written (dataset/urgency_test_cases_final.csv).
+========================================================================
+Final set: 30 cases labelled by the team, scored once with version 2
+URGENCY DETECTION (30 hand-written cases, 15 High / 15 Normal)
+========================================================================
+Method                               Accuracy    Prec.   Recall       F1
+Baseline: phrases, no negation          56.7%   100.0%    13.3%    23.5%
+Detector with negation handling         56.7%   100.0%    13.3%    23.5%
+
+Cases the detector gets wrong:
+  expected High   got Normal | Someone transferred money out of my account without my permission this morning.
+  expected High   got Normal | My house door was forced open and my belongings are missing.
+  expected High   got Normal | Someone has taken control of my bank account and is withdrawing my savings.
+  expected High   got Normal | My landlord has threatened to lock me out of my home tonight despite my valid tenancy agreement.
+  expected High   got Normal | My payment card is missing and unauthorized purchases are appearing on it.
+  expected High   got Normal | I received a court notice requiring a response by tomorrow regarding my property.
+  expected High   got Normal | Someone has copied my identity and is taking loans in my name.
+  expected High   got Normal | My vehicle's brakes failed while driving and the repair centre refuses to take responsibility.
+  expected High   got Normal | My home has a major water leak and the electrical wiring is getting wet.
+  expected High   got Normal | My salary was deposited into the wrong account and I cannot access the money needed for rent today.
+  expected High   got Normal | A person is threatening to sell my house using forged ownership documents.
+  expected High   got Normal | My insurance claim for an accident has been rejected and the appeal deadline is tomorrow.
+  expected High   got Normal | Someone has gained access to my digital identity and is attempting to access my financial accounts.
+

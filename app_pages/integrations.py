@@ -4,9 +4,10 @@ from textwrap import shorten
 import streamlit as st
 
 import ui_design as ui
-from database import first_category
 from tickets import check_connection, load_log, load_tickets, retry_now, submit
-from ui_shared import effective_category, history, short, ticket_state
+from cases import record, ticket_code
+from session import require_admin
+from ui_shared import department, history, ticket_state
 from zendesk import load_settings
 
 
@@ -20,6 +21,7 @@ def connection_problem(account, _settings):
     return check_connection(_settings)
 
 
+user = require_admin()
 settings, setup_problem = load_settings()
 problem = connection_problem(settings.account, settings) if settings else None
 
@@ -27,19 +29,12 @@ data = history()
 data = data[data["status"] != "empty"]
 sent = load_tickets(settings.account if settings else None)
 by_complaint = {row["complaint_id"]: row for row in sent.iloc[::-1].to_dict("records")}   # newest wins
-urgent = data[data["urgency"] == "High"]
+urgent = data[data["priority"] == "High"]
 
 
 def has_ticket(complaint_id):
     row = by_complaint.get(complaint_id)
     return row is not None and row["ticket_id"] == row["ticket_id"] and row["ticket_id"] is not None
-
-
-def department_of(row):
-    if effective_category(row):
-        return short(effective_category(row))
-    suggestion = first_category(row["category"])
-    return f"{short(suggestion)} (suggested)" if suggestion else "Not decided yet"
 
 
 if settings is None:
@@ -79,13 +74,15 @@ if settings is None:
         )
 else:
     with st.container(horizontal=True):
-        if st.button("Check connection", icon=":material/sync:"):
+        if st.button("Test connection", icon=":material/sync:"):
+            record(user["username"], "Zendesk connection tested")
             connection_problem.clear()
             st.rerun()
         unfinished = int(sent["status"].isin(["waiting", "failed"]).sum())
         if st.button("Retry waiting and failed", icon=":material/replay:", disabled=not unfinished):
             with st.spinner("Sending to Zendesk..."):
                 retry_now(settings)
+            record(user["username"], "Zendesk retry", detail=f"{unfinished} tickets")
             left = int(load_tickets(settings.account)["status"].isin(["waiting", "failed"]).sum())
             st.session_state["integration_message"] = (
                 f"Retried {unfinished}. " + (f"{left} still not delivered." if left else "All delivered."))
@@ -98,9 +95,9 @@ more = f" Showing {MONITORED} of {len(watched)}." if len(watched) > MONITORED el
 ui.draw(
     f'<h2>High-priority complaints</h2><p class="mute">Those without a ticket come first.{more}</p>'
     + ("".join(
-        f'<div class="row log"><span class="mute">#{row["id"]}</span>'
+        f'<div class="row log"><span class="mute">{ticket_code(row["id"])}</span>'
         f'<p>{escape(shorten(row["complaint"], 160, placeholder="..."))}</p>'
-        f'<span>{escape(department_of(row))}</span>'
+        f'<span>{escape(department(row))}</span>'
         + ui.ticket_tag(ticket_state(by_complaint.get(row["id"]), settings is not None)) + "</div>"
         for row in watched.head(MONITORED).to_dict("records")
     ) or '<p class="mute">None so far.</p>')
@@ -110,8 +107,8 @@ unsent = data[~data["id"].isin(list(by_complaint))]
 if settings and not problem and len(unsent):
     with st.expander(f"Create a ticket by hand ({len(unsent)} not sent)"):
         st.caption("Complaints saved before Zendesk was connected are sent only from here, or when a person reviews them.")
-        unsent = unsent.assign(_urgent=unsent["urgency"] == "High").sort_values(["_urgent", "id"], ascending=False)
-        labels = {row["id"]: f"#{row['id']} {'(High) ' if row['urgency'] == 'High' else ''}"
+        unsent = unsent.assign(_urgent=unsent["priority"] == "High").sort_values(["_urgent", "id"], ascending=False)
+        labels = {row["id"]: f"{ticket_code(row['id'])} {'(High) ' if row['priority'] == 'High' else ''}"
                              f"{shorten(row['complaint'], 90, placeholder='...')}"
                   for row in unsent.to_dict("records")}
         with st.form("send_by_hand", border=False):
@@ -119,6 +116,7 @@ if settings and not problem and len(unsent):
             if st.form_submit_button("Create ticket", type="primary"):
                 with st.spinner("Creating the ticket..."):
                     submit(int(chosen), by_hand=True)
+                record(user["username"], "Zendesk ticket requested", int(chosen))
                 st.rerun()
 
 ui.draw("<h2>Tickets and delivery status</h2>")
@@ -127,12 +125,13 @@ if sent.empty:
 else:
     st.dataframe(
         sent.assign(status=sent["status"].map(STATUS_WORDS))[
-            ["complaint_id", "ticket_id", "status", "attempts", "last_error", "next_attempt_at", "updated_at",
+            ["complaint_id", "ticket_id", "external_id", "status", "attempts", "last_error", "next_attempt_at", "updated_at",
              "account", "link"]],
         hide_index=True,
         column_config={
             "complaint_id": st.column_config.NumberColumn("Complaint", format="%d", width=90),
             "ticket_id": st.column_config.NumberColumn("Ticket ID", format="%d", width=90),
+            "external_id": st.column_config.TextColumn("External ID", help="ResolveIQ's own reference, stored in the Zendesk ticket", width=120),
             "status": "Delivery status",
             "attempts": st.column_config.NumberColumn("Tries", width=60),
             "last_error": st.column_config.TextColumn("Last problem", width=300),
@@ -149,6 +148,8 @@ entries = load_log()
 if entries.empty:
     ui.draw('<p class="mute">No activity yet.</p>')
 else:
+    if st.toggle("Failed requests only", key="failed_only"):
+        entries = entries[entries["result"] != "ok"]
     st.dataframe(
         entries.assign(result=entries["result"].map(RESULT_WORDS)),
         hide_index=True,

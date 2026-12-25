@@ -27,6 +27,7 @@ from datetime import datetime, timedelta
 import pandas as pd
 
 from database import DATABASE_PATH, TIE_SEPARATOR, get_connection, now
+from privacy import mask
 from zendesk import ZendeskError, get_client, load_settings
 
 
@@ -101,12 +102,18 @@ def later(minutes=0, seconds=0):
 
 # ---------------- What a ticket says ----------------
 
+def priority_of(row):
+    """The priority set by staff, or the detector's if nobody changed it."""
+    return row["priority"] or row["urgency"]
+
+
 def ticket_content(row):
     """Build the ticket from one saved complaint (a row of `complaints`)."""
     suggestions = [name for name in (row["category"] or "").split(TIE_SEPARATOR) if name]
     keywords = json.loads(row["matched_keywords"] or "{}")
     urgent_phrases = json.loads(row["urgency_matches"] or "[]")
-    high = row["urgency"] == "High"
+    high = priority_of(row) == "High"
+    complaint = mask(row["complaint"])
 
     if row["final_category"]:
         category = heading = row["final_category"]
@@ -125,7 +132,7 @@ def ticket_content(row):
         evidence = keywords.get(strongest, [])
         tags = ["needs_review"]
 
-    lines = [row["complaint"], "", "--- ResolveIQ analysis ---", f"Department: {department}"]
+    lines = [complaint, "", "--- ResolveIQ analysis ---", f"Department: {department}"]
     if row["confidence"] is not None:
         lines.append(f"Router confidence: {row['confidence']:.0%}")
     label = "Deciding keywords" if row["category"] else "Strongest keywords, still too weak"
@@ -134,7 +141,7 @@ def ticket_content(row):
                  + (f" (found: {', '.join(urgent_phrases)})" if urgent_phrases else ""))
     lines.append(f"ResolveIQ complaint #{row['id']}, received {row['created_at']}")
 
-    excerpt = " ".join(row["complaint"].split())
+    excerpt = " ".join(complaint.split())
     excerpt = excerpt if len(excerpt) <= 70 else excerpt[:67] + "..."
     return {
         "subject": f"{'[High] ' if high else ''}{heading}: {excerpt}",
@@ -148,7 +155,7 @@ def ticket_content(row):
 # ---------------- Queue ----------------
 
 def should_send(row):
-    return bool(row["final_category"]) or row["urgency"] == "High"
+    return bool(row["final_category"]) or priority_of(row) == "High"
 
 
 def submit(complaint_id, path=DATABASE_PATH, by_hand=False):
@@ -308,7 +315,7 @@ def load_tickets(account=None, path=DATABASE_PATH):
     """Ticket rows, newest first; only one account's if given."""
     with connect(path) as db:
         return pd.read_sql_query("""
-            SELECT complaint_id, account, ticket_id, link, status, note, attempts, last_error,
+            SELECT complaint_id, account, ticket_id, external_id, link, status, note, attempts, last_error,
                    next_attempt_at, created_at, updated_at
             FROM zendesk_tickets WHERE ? IS NULL OR account = ? ORDER BY id DESC
         """, db, params=(account, account), dtype={"ticket_id": "Int64"})

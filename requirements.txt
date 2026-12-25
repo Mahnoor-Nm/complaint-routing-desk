@@ -5,4 +5,5 @@ numpy==2.5.5
 scikit-learn==1.9.1   # ML second opinion and evaluation metrics only
 requests==2.34.2      # Zendesk connection
 joblib==1.6.0         # loads the saved ML model
+fpdf2==2.8.4         # PDF reports
 pytest==9.2.0

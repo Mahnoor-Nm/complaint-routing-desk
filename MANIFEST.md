@@ -7,7 +7,7 @@ The handover package is two files:
 
 | File | Size | Contents |
 |---|---|---|
-| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 75 files in one `Complaint_Routing_Desk` folder |
+| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 92 files in one `Complaint_Routing_Desk` folder |
 | `cleaned_complaints.csv` | 257 MB | Cleaned dataset, supplied separately. Copy it into `dataset/` to retrain or to run `evaluate_final.py` |
 
 SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
@@ -15,31 +15,44 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 
 ## Complete list of files in the ZIP
 
-### App and router (24 files)
+### App and router (37 files)
 
 | File | Size | Purpose |
 |---|---|---|
 | `app.py` | 2 KB | App entry point |
-| `ui_shared.py` | 3 KB | Shared app helpers; loads the models once |
-| `ui_design.py` | 6 KB | Drawing helpers for the look of the app |
-| `static/theme.css` | 7 KB | Styles |
+| `ui_shared.py` | 10 KB | Shared app helpers; loads the models once |
+| `ui_design.py` | 7 KB | Drawing helpers for the look of the app |
+| `static/theme.css` | 8 KB | Styles |
 | `static/logo.svg` | 1 KB | Logo |
 | `static/archivo.woff2` | 90 KB | Archivo font |
 | `static/archivo-LICENSE.txt` | 5 KB | License of the Archivo font (SIL Open Font License 1.1) |
-| `app_pages/dashboard.py` | 5 KB | Dashboard page |
+| `app_pages/dashboard.py` | 6 KB | Dashboard page |
 | `app_pages/analyze.py` | 6 KB | Analyze complaint page |
 | `app_pages/review.py` | 3 KB | Review queue page |
-| `app_pages/history.py` | 4 KB | History page |
+| `app_pages/inbox.py` | 4 KB | Complaint inbox page |
+| `app_pages/urgent.py` | 2 KB | Urgent cases page |
+| `app_pages/analytics.py` | 6 KB | Analytics page and reports |
+| `app_pages/audit.py` | 2 KB | Audit log page |
+| `app_pages/settings.py` | 8 KB | Settings page |
 | `app_pages/integrations.py` | 8 KB | Integrations page (Zendesk) |
 | `app_pages/about.py` | 4 KB | How it works page |
 | `router.py` | 5 KB | Keyword router version 2 (the assessed method) |
 | `text_processing.py` | 2 KB | Text cleaning and phrase extraction |
-| `urgency.py` | 4 KB | Urgency detection with negation, version 2 |
-| `database.py` | 6 KB | SQLite storage and review queue |
+| `urgency.py` | 12 KB | Urgency detection with negation, version 3 |
+| `urgency_v2.py` | 4 KB | Urgency detection version 2, for comparison |
+| `cases.py` | 11 KB | Status, assignment, notes, response targets, audit log |
+| `case_view.py` | 6 KB | The case screen in the inbox |
+| `accounts.py` | 7 KB | User accounts and passwords |
+| `session.py` | 3 KB | Sign-in screens |
+| `privacy.py` | 2 KB | Masking of sensitive details |
+| `duplicates.py` | 2 KB | Finds similar complaints |
+| `reports.py` | 5 KB | CSV and PDF reports |
+| `backup.py` | 3 KB | Database backup and restore |
+| `database.py` | 10 KB | SQLite storage and review queue |
 | `zendesk.py` | 10 KB | Zendesk settings and REST calls (optional) |
-| `tickets.py` | 14 KB | Zendesk ticket queue, retries and activity log |
+| `tickets.py` | 15 KB | Zendesk ticket queue, retries and activity log |
 | `ml_model.py` | 1 KB | Loads the ML second opinion |
-| `category_mapping.py` | 6 KB | 18 to 9 category mapping |
+| `category_mapping.py` | 5 KB | 18 to 9 category mapping |
 | `category_mapping.csv` | 3 KB | The same mapping as a table |
 | `router_v1.py` | 3 KB | Version 1 router, used by tests and the final comparison |
 | `category_keywords.py` | 5 KB | Version 1 keyword lists |
@@ -60,7 +73,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `dataset/evaluation_30.csv` | 598 KB | 519 held-out test complaints |
 | `dataset/urgency_test_cases.csv` | 2 KB | 30 urgency test cases (set 1) |
 | `dataset/urgency_test_cases_2.csv` | 2 KB | 30 urgency test cases (set 2) |
-| `dataset/urgency_test_cases_final.csv` | 3 KB | 30 urgency test cases labelled by the team (final set) |
+| `dataset/urgency_test_cases_final.csv` | 3 KB | 30 urgency test cases labelled by the team (set 3) |
 | `dataset/dev_split.csv` | 3.1 MB | Training/validation split |
 
 ### Settings and documents (10 files)
@@ -78,12 +91,12 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `.gitignore` | 1 KB | Files that git leaves out |
 | `.gitattributes` | 1 KB | Keeps git from changing line endings |
 
-### Training, evaluation and tests (13 files)
+### Training, evaluation and tests (17 files)
 
 | File | Size | Purpose |
 |---|---|---|
 | `clean_dataset.py` | 1 KB | Creates the cleaned dataset from the Kaggle file |
-| `prepare_evaluation_set.py` | 2 KB | Created the held-out set |
+| `prepare_evaluation_set.py` | 1 KB | Created the held-out set |
 | `build_router.py` | 11 KB | Learns the router dictionaries |
 | `build_ml.py` | 6 KB | Trains the ML model |
 | `evaluate_final.py` | 9 KB | Final evaluation |
@@ -94,7 +107,11 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `.github/workflows/tests.yml` | 1 KB | Runs the tests on GitHub after every push |
 | `tests/test_zendesk.py` | 10 KB | Automated tests for the Zendesk connection |
 | `tests/fake_zendesk.py` | 5 KB | Local stand-in for Zendesk used by the tests |
-| `tests/test_urgency_v2.py` | 2 KB | Automated tests for urgency version 2 |
+| `tests/test_urgency_v2.py` | 2 KB | Automated tests for the urgency rules of version 2 |
+| `tests/test_urgency_v3.py` | 3 KB | Automated tests for urgency version 3 |
+| `tests/test_cases.py` | 10 KB | Automated tests for case work, accounts, masking, reports and backups |
+| `tests/test_app.py` | 5 KB | Automated tests of the pages |
+| `tests/conftest.py` | 1 KB | Keeps the tests away from the real database |
 
 ### Saved results (19 files)
 

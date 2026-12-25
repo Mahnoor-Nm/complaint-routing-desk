@@ -15,7 +15,9 @@ A Streamlit app that takes a consumer complaint written in plain English and:
 4. **Lets a person review uncertain complaints.** The review queue can confirm or
    correct the router's suggestion.
 5. **Saves everything** in SQLite (`complaints.db`), so results survive a restart.
-6. **Can create support tickets in Zendesk** (optional). The finished result is sent through
+6. **Works as a small support desk.** Every complaint has a ticket ID, status, priority, agent,
+   notes and a response target. There are user accounts, an audit log, reports and backups.
+7. **Can create support tickets in Zendesk** (optional). The finished result is sent through
    Zendesk's REST API, and the ticket ID and delivery status are saved. Zendesk takes no part
    in routing or urgency detection, and the app works fully without it.
 
@@ -145,16 +147,45 @@ Per-category F1, confusion matrices (`results/final_confusion_*.csv`) and
 threshold tables are in `results/final_evaluation_output.txt`. Validation logs:
 `results/router_validation.txt`, `results/ml_validation.txt`.
 
-### Urgency detection (tested separately; three sets of 30 cases)
+### Urgency detection (tested separately)
 
-**How version 2 works** (`urgency.py`, 23 December 2026):
+**Read this first.** The app now uses **version 3** (25 December 2026). It has **no fair
+test score yet**: all three sets of 30 cases had been seen before it was written. The last
+fair score belongs to version 2 (F1 23.5%, below). Version 3 needs 30 new cases, written by
+the team without looking at its output.
+
+| Set (30 cases each) | No negation handling, F1 | Version 2, F1 | Version 3, F1 |
+|---|---|---|---|
+| Set 1, seen during development | 86.5% | 96.8% | 100.0% |
+| Set 2, seen during development | 78.9% | 96.8% | 100.0% |
+| Set 3, fair for version 2, seen before version 3 | 100.0% | 23.5% | 100.0% |
+
+The 100% values show that the known mistakes were fixed. They do **not** show how good
+version 3 is on new complaints. To test it, save the new cases as
+`dataset/urgency_test_cases_v3.csv` (columns `text` and `expected`), run
+`evaluate_urgency.py` once, and report the result as it is.
+
+**How version 3 works** (`urgency.py`):
+
+- It keeps the phrase list of version 2 and adds **situations**: patterns for the same event
+  in other words, such as "transferred money out of my account without my permission" (money
+  taken without permission) or "gained access to my account" (account takeover).
+- **Negation is narrower.** "My card was not stolen" is Normal. "The bank did not refund my
+  stolen money" is High, because "not" belongs to "refund".
+- News and questions do not count: "I read about fraud in the news", "What if my card is stolen?"
+- It uses no machine learning. The app names the phrase or situation behind every High.
+
+On a random sample of 6,000 real complaints from the training data, version 2 marks 23.3% as
+High and version 3 marks 25.9%. These complaints have no urgency labels, so this shows how
+often it fires, not how accurate it is. The sample was also used to remove false alarms.
+
+#### Version 2 (23 December 2026, `urgency_v2.py`)
 
 - It looks for a list of phrases in five groups: the writer says it is urgent, theft
   and fraud, losing a home or car, court and wages, and no access to money.
 - Up to two filler words may stand inside a phrase, so "account hacked" also finds
   "account was hacked".
-- A negation word earlier in the same clause cancels a phrase. Version 2 knows more
-  of them, such as "nothing" and "hasn't".
+- A negation word earlier in the same clause cancels a phrase.
 - A phrase does not count if it only names an office ("fraud department") or a
   finished problem ("foreclosure was cancelled").
 
@@ -193,7 +224,7 @@ set was scored once, and the detector, cases and labels were not changed afterwa
 
 Prepared by Mahnoor Nadeem on 23 December 2026, using example complaints from ChatGPT.
 
-**Development results.** Sets 1 and 2 were seen while improving version 2, so these
+**Development results of version 2.** Sets 1 and 2 were seen while improving it, so these
 numbers show progress, not how well it does on new complaints:
 
 | Set | Method | Accuracy | Precision | Recall | F1 |
@@ -285,16 +316,39 @@ block a scikit-learn file briefly the first time; running the command again
 works. The look is set in `.streamlit/config.toml` (colors of Streamlit's own widgets)
 and `static/theme.css` (everything else).
 
-The app has six pages, listed in the menu at the top:
+**First start:** the app asks you to create the admin account. There is no default password.
+The admin adds other users on the Settings page. Reloading the browser page signs you out.
+
+The menu is on the left. Integrations and Audit log are only for admins:
 
 | Page | What it does |
 |---|---|
-| Dashboard | Key numbers, the sorting rack (one tray per category, showing urgent, waiting and settled complaints), router decisions, daily volume, latest urgent complaints |
+| Dashboard | Key numbers, escalation alert, complaints by department, daily and weekly trend, live activity, latest high-priority complaints |
 | Analyze complaint | Enter a complaint (or pick an example) to get a routing slip: the category, confidence, the deciding words highlighted in the text, keyword weights, urgency and the ML second opinion |
 | Review queue | Confirm or correct uncertain complaints; urgent ones are listed first |
-| History | Search and filter all complaints, select a row to open its routing slip, download as CSV |
-| Integrations | Zendesk connection status, high-priority complaints and their tickets, delivery status with retry, activity log |
+| Complaint inbox | Search by ticket ID or words; filter by status, department, agent, priority, overdue or possible duplicates. Open a complaint to start, resolve or close it, assign it, change its priority, add notes, mark it as a duplicate and see its history |
+| Urgent cases | Open high-priority and overdue complaints, most urgent first |
+| Analytics | Trends, departments, agents, response targets, PDF and CSV reports |
+| Integrations | Zendesk connection test, tickets with both IDs, delivery status with retry, log of all or only failed requests |
+| Audit log | Who did what, and when |
+| Settings | Own password; for admins also users, response targets, backup and restore |
 | How it works | Method, model details, final results and the category mapping |
+
+### Rules of the support desk
+
+- **Status:** In Review → New → Assigned → In Progress → Resolved → Closed. The department must
+  be decided before work can start. A finished complaint can be reopened.
+- **Response targets:** 30 minutes for High and 24 hours for Normal. Starting work stops the
+  clock. They are demonstration values that an admin can change, not commitments of any bank.
+  Complaints saved before 25 December 2026 have no target.
+- **Priority** starts as the detector's result. Staff can change it, and the detector's own
+  result is kept.
+- **Duplicates** are suggested when two texts share many words with similar weights (cosine of at
+  least 0.5, our own code). A person decides.
+- **Masking:** card, account, ID and phone numbers, e-mail addresses, and values after words like
+  CVV or password are hidden before saving. It knows common formats only, so never type real ones.
+- **Passwords** are stored as salted scrypt hashes. Five wrong tries lock an account for 5 minutes.
+- The database file itself is not encrypted, so anyone who can open the folder can read it.
 
 ## Zendesk integration (optional)
 
@@ -311,7 +365,7 @@ The app has six pages, listed in the menu at the top:
 
 ## Run the tests and evaluations
 
-The 70 automated tests:
+The 134 automated tests:
 
 ```powershell
 venv\Scripts\python.exe -m pytest -v
@@ -319,7 +373,7 @@ venv\Scripts\python.exe -m pytest -v
 
 GitHub also runs these tests after every push (`.github/workflows/tests.yml`).
 
-Urgency on all three sets of 30 cases:
+Urgency on the sets of 30 cases:
 
 ```powershell
 venv\Scripts\python.exe evaluate_urgency.py
@@ -334,8 +388,8 @@ venv\Scripts\python.exe evaluate_final.py
 
 The tests cover preprocessing, routing, decisive keywords, confidence, ties,
 review, unassigned, empty and invalid input, the category mapping, the
-stolen/not-stolen urgency cases, negation scope, the version 2 urgency rules, SQLite persistence, the review
-queue, upgrading an old database, and the Zendesk connection (against a local stand-in,
+stolen/not-stolen urgency cases, negation scope, the version 2 and 3 urgency rules, SQLite persistence, the review
+queue, case work, accounts, masking, duplicates, reports, backups, the pages themselves, upgrading an old database, and the Zendesk connection (against a local stand-in,
 so no account is needed).
 
 ## Limitations
@@ -346,13 +400,13 @@ so no account is needed).
   four rows the mapping is our own judgment (see above).
 - "Checking or savings account" (F1 0.53), "Credit card or prepaid card" (0.53) and
   "Debt collection" (0.55) are the router's weakest normalized categories.
-- The urgency detector only knows a fixed list of phrases, so it misses urgent
-  complaints worded differently. On the final set it found only 2 of 15 urgent
-  complaints (recall 13.3%, accuracy 56.7%). "Normal" therefore does not mean a
-  complaint is safe to leave: a person should still read it. The 96.7% on sets 1 and 2
-  comes from cases that were used to improve it.
-- A "not" earlier in the clause can wrongly cancel a real problem. For example, "The
-  bank did not refund my stolen money" is marked Normal.
+- Urgency version 3 has no fair test score yet. It still only knows listed phrases and
+  situations, so it misses events told in other ways, and words such as "fraudulent" can
+  raise a false alarm. "Normal" does not mean a complaint is safe to leave: a person
+  should still read it.
+- The router's thresholds were not changed: 70% was already the best choice on the
+  validation data for the 85% precision target. Tuning them on the test set would not be fair.
+- Internet, SIM, parcel and e-commerce complaints are outside the router's nine categories.
 - The test set is evenly spread across categories, unlike real complaint traffic.
   Real-world accuracy would weight the large categories more.
 
@@ -365,13 +419,17 @@ so no account is needed).
 | `router.py`, `text_processing.py`, `models/router_*.json` | Keyword router v2 and its dictionaries |
 | `build_router.py` | Learns the dictionaries and thresholds (development data only) |
 | `ml_model.py`, `build_ml.py`, `models/ml_*.joblib` | Experimental ML second opinion |
-| `urgency.py` | Urgency phrase matcher (version 2) with negation handling |
+| `urgency.py`, `urgency_v2.py` | Urgency matcher used by the app (version 3), and version 2 for comparison |
 | `database.py` | SQLite storage, review queue, automatic upgrade of old databases |
+| `cases.py`, `case_view.py` | Status, assignment, priority, notes, response targets, audit log, and the case screen |
+| `accounts.py`, `session.py` | User accounts, roles, sign-in |
+| `privacy.py`, `duplicates.py` | Masking of sensitive details, similar complaints |
+| `reports.py`, `backup.py` | CSV and PDF reports, backup and restore |
 | `zendesk.py`, `tickets.py` | Optional Zendesk connection: REST calls, ticket queue, retries and activity log |
 | `category_mapping.py`, `category_mapping.csv` | 18 → 9 label mapping |
 | `clean_dataset.py`, `prepare_evaluation_set.py` | Data cleaning and the held-out set |
 | `evaluate_final.py`, `evaluate_urgency.py` | Final evaluations |
-| `dataset/urgency_test_cases.csv`, `dataset/urgency_test_cases_2.csv`, `dataset/urgency_test_cases_final.csv` | Urgency test cases: sets 1 and 2, and the final set |
+| `dataset/urgency_test_cases.csv`, `dataset/urgency_test_cases_2.csv`, `dataset/urgency_test_cases_final.csv` | Urgency test cases: sets 1 and 2, and set 3 (the final set of version 2) |
 | `router_v1.py`, `category_keywords.py` | Version 1 router (hand-written lists), used for comparison and tests |
 | `experiments/` | Validation-only experiments |
 | `tests/` | Automated tests |
@@ -394,6 +452,12 @@ debugging, testing and documentation of this project.
   queue, redesigned application pages, automated tests and evaluation scripts. It
   also fixed bugs, ran tests and evaluations, and prepared the README and handover
   documents.
+- **Claude** was used again on 23 December 2026 for urgency detector version 2, the
+  redesign and the Zendesk connection, and on 25 December 2026 for the third version of
+  the app. On 25 December it wrote the code of urgency detector version 3, the inbox and
+  case work, response targets, sign-in and roles, audit log, analytics, reports, duplicate
+  detection, masking, backups and their tests. The feature list came from a review that
+  the team supplied.
 
 The team made the key project decisions, including retaining the weighted keyword
 router as the main routing method, presenting the ML model only as a second opinion,

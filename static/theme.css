@@ -66,3 +66,12 @@
 .rack{grid-template-columns:repeat(2,minmax(0,1fr))}.tray{height:164px}.wide{height:150px}.name small{display:block;margin:4px 0 0}
 .steps div+div{border-left:0;border-top:1px solid #6b52ab}.row,.row.log{grid-template-columns:minmax(0,1fr) auto}.row p{grid-column:1/-1;white-space:normal}
 .slip{padding:20px 18px}.d .slip h2{font-size:25px}.dark .bar{grid-template-columns:minmax(0,1fr) 62px}.dark .bar i{grid-row:2;grid-column:1/-1}}
+
+/* Version 3: case work, activity feed */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,auto));gap:12px 20px;border-block:1px solid var(--line);padding:12px 0}
+.facts span:first-child{display:block;font-size:14px;color:var(--mute)}
+.note{border-left:3px solid var(--plum);padding:4px 0 4px 14px;margin:10px 0;overflow-wrap:anywhere}.note p{white-space:pre-wrap}
+.feed{display:grid;grid-template-columns:58px minmax(0,1fr) 80px minmax(0,90px);gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline;font-size:15px}
+.feed .mute{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d .row{grid-template-columns:80px minmax(0,1fr) 200px 125px}.d .row.log{grid-template-columns:80px minmax(0,1fr) 200px 230px}
+@media(max-width:760px){.d .row,.d .row.log{grid-template-columns:minmax(0,1fr) auto}}

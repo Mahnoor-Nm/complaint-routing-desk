@@ -1,10 +1,14 @@
 """Helpers shared by the Streamlit pages (cached models, labels, formatting)."""
 
+import json
+
 import pandas as pd
 import streamlit as st
 
+import ui_design as ui
 from category_mapping import NORMALIZED_CATEGORIES
-from database import load_history
+from cases import load_audit, load_cases, ticket_code
+from database import first_category
 from ml_model import MLSecondOpinion
 from router import KeywordRouter
 from tickets import load_ticket
@@ -61,8 +65,8 @@ def get_ml():
 
 
 def history():
-    """Saved complaints (fast; read fresh on every rerun so pages stay in sync)."""
-    return load_history()
+    """Saved complaints, masked (read fresh on every rerun so pages stay in sync)."""
+    return load_cases()
 
 
 def status_badge(status):
@@ -110,3 +114,110 @@ def effective_category(row):
     if row.get("status") == "assigned":
         return row.get("category")
     return None   # still waiting for review
+
+
+def department(row):
+    """Short department name of a complaint, with the router's suggestion while undecided."""
+    if effective_category(row):
+        return short(effective_category(row))
+    suggestion = first_category(row["category"])
+    return f"{short(suggestion)} (suggested)" if suggestion else "Not decided yet"
+
+
+def explain(status, confidence, second=None):
+    """One sentence on why a complaint was routed or sent to a person."""
+    needed = get_router().review_threshold
+    if status == "assigned":
+        return f"Routed automatically: {confidence:.0%} confident, and {needed:.0%} is needed."
+    if status == "review":
+        return (f"Sent to a person: {confidence:.0%} confident, but {needed:.0%} is needed"
+                + (f". {second} is the closest alternative." if second else "."))
+    if status == "tie":
+        return "Sent to a person: two categories have exactly the same score."
+    if status == "unassigned":
+        return "Sent to a person: the text has too little evidence for any category."
+    return ""
+
+
+def saved_slip(row, note=""):
+    """The routing slip of a saved complaint (a row of history())."""
+    category = first_category(row["category"])
+    old_router = pd.isna(row["router_version"])
+    scores, matches = get_router().score(row["complaint"])
+    evidence_for = category if category in matches else max(scores, key=scores.get)
+    confidence = row["confidence"] if pd.notna(row["confidence"]) else None
+    shares = sorted(get_router().confidences(scores).items(), key=lambda item: -item[1])[:3]
+
+    parts = [f"Received {row['created_at']}."]
+    if old_router:
+        parts.append("Saved by the older version 1 router (original 18 categories).")
+    elif confidence is not None:
+        parts.append(explain(row["status"], confidence, short(shares[1][0])))
+    if row["review_status"] in ("confirmed", "corrected"):
+        parts.append(f"{REVIEW_LABELS[row['review_status']]}: {short(row['final_category'])}.")
+    if row["priority"] != row["urgency"]:
+        parts.append(f"Staff changed the priority to {row['priority']}.")
+    ui.slip(
+        row["id"], short(category) if category else "Unassigned", row["status"], confidence,
+        get_router().review_threshold, row["complaint"], [] if old_router else matches[evidence_for][:8],
+        json.loads(row["urgency_matches"] or "[]"),
+        alternatives=[] if old_router else [(short(c), share) for c, share in shares],
+        second_opinion=(f"{short(row['ml_category'])}, {row['ml_confidence']:.0%} confident."
+                        if isinstance(row["ml_category"], str) else ""),
+        note=" ".join([*parts, note]).strip(),
+        ticket=complaint_ticket(row["id"], row["review_status"] == "pending"), code=ticket_code(row["id"]),
+    )
+
+
+def score_table(row):
+    """Every category's score and share, for the 'all scores' expander."""
+    scores, matches = get_router().score(row["complaint"])
+    shares = get_router().confidences(scores)
+    st.dataframe(
+        [{"Category": short(c), "Score": score, "Confidence": shares[c],
+          "Strongest keywords": ", ".join(f"{term} ({weight:.1f})" for term, weight in matches[c][:4])}
+         for c, score in sorted(scores.items(), key=lambda item: -item[1])],
+        hide_index=True,
+        column_config={"Score": st.column_config.NumberColumn(format="%.2f"),
+                       "Confidence": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1)},
+        alt="Score, confidence and strongest keywords of every category",
+    )
+    st.caption("Score = sum of matched keyword weights. Confidence turns the scores into shares that add up to 100%.")
+
+
+def volume(cases, weekly=False, last=14):
+    """Complaints received and resolved per day or week, with empty days shown as zero."""
+    unit = "W-SUN" if weekly else "D"
+    received = pd.to_datetime(cases["created_at"]).dt.to_period(unit).value_counts()
+    resolved = pd.to_datetime(cases["resolved_at"].dropna()).dt.to_period(unit).value_counts()
+    now = pd.Timestamp.now().to_period(unit)
+    periods = pd.period_range(min([now, *received.index]), now, freq=unit)[-last:]
+    return pd.DataFrame([
+        {"Period": period.start_time.strftime("%d %b"), "Kind": kind, "Complaints": int(counts.get(period, 0))}
+        for period in periods for kind, counts in (("Received", received), ("Resolved", resolved))
+    ])
+
+
+FEED = {"Complaint received": ("none", "Received"), "Reviewed": ("ok", "Reviewed"),
+        "Status: In Progress": ("wait", "Started"), "Status: Resolved": ("ok", "Resolved"),
+        "Status: Closed": ("none", "Closed"), "Marked as duplicate": ("none", "Duplicate"),
+        "Reopened": ("wait", "Reopened"), "Assigned": ("wait", "Assigned"), "Priority: High": ("urg", "Raised to High")}
+
+
+def recent_activity(limit):
+    """Latest events for the dashboard: [(time, color, words, complaint id, username)]."""
+    entries = load_audit(limit=300)
+    entries = entries[entries["action"].isin(FEED) & entries["complaint_id"].notna()]
+    events = [(e.at, *FEED[e.action], int(e.complaint_id), None if e.username == "system" else e.username)
+              for e in entries.itertuples()]
+    # Complaints saved before the audit log existed still have their dates.
+    logged = set(entries["complaint_id"])
+    for row in history().head(limit * 3).to_dict("records"):
+        if row["id"] not in logged:
+            events.append((row["created_at"], "none", "Received", row["id"], None))
+            if isinstance(row["reviewed_at"], str):
+                events.append((row["reviewed_at"], "ok", "Reviewed", row["id"], None))
+    events.sort(key=lambda event: event[0], reverse=True)
+    today = pd.Timestamp.now().strftime("%Y-%m-%d")
+    return [(at[11:16] if at.startswith(today) else pd.Timestamp(at).strftime("%d %b"), *rest)
+            for at, *rest in events[:limit]]

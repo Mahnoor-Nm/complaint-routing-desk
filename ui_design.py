@@ -39,6 +39,11 @@ def title(heading, text):
     draw(f'<h1>{escape(heading)}</h1><p class="lead">{escape(text)}</p>')
 
 
+def literal(text):
+    """Text for a Markdown label, with Markdown's own signs switched off."""
+    return re.sub(r"([\\`*_{}\[\]()#+!|~$:<>-])", r"\\\1", str(text))
+
+
 def footer():
     draw('<p class="foot">ResolveIQ. CIC-401 NLP, Group 6. Keyword routing, urgency detection and SQLite storage.</p>')
 
@@ -55,6 +60,10 @@ def stamp_of(status):
 
 def tag(status):
     color, word = stamp_of(status)
+    return f'<span class="tag {color}">{escape(word)}</span>'
+
+
+def word_tag(color, word):
     return f'<span class="tag {color}">{escape(word)}</span>'
 
 
@@ -132,12 +141,12 @@ def cancelled_phrases(text):
 
 
 def slip(number, heading, status, confidence, threshold, text, terms, urgent_phrases,
-         alternatives=(), second_opinion="", note="", ticket=None):
+         alternatives=(), second_opinion="", note="", ticket=None, code=None):
     """The routing slip. `terms` is [(keyword, weight)], `alternatives` is [(name, share)],
     `ticket` is a Zendesk state from ui_shared.ticket_state."""
     color, word = stamp_of(status)
     parts = [f'<span class="stamp {color}">{escape(word)}</span>'
-             f'<div class="to">Complaint #{number}</div><h2>{escape(heading)}</h2>']
+             f'<div class="to">{escape(code or f"Complaint #{number}")}</div><h2>{escape(heading)}</h2>']
     if confidence is not None:
         parts.append(
             f'<b>{confidence:.0%} confident</b><div class="meter"><i style="width:{confidence:.1%}"></i>'

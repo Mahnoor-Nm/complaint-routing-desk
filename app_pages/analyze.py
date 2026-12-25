@@ -1,9 +1,13 @@
 import streamlit as st
 
 import ui_design as ui
+from cases import ticket_code
 from database import save_complaint
+from duplicates import similar_pairs
+from privacy import mask
+from session import current_user
 from tickets import submit
-from ui_shared import complaint_ticket, get_ml, get_router, short
+from ui_shared import complaint_ticket, explain, get_ml, get_router, history, short
 from urgency import detect_urgency
 
 
@@ -21,14 +25,6 @@ EXAMPLES = {
                        "was lowered without notice.",
     "Unclear": "I am very unhappy with the service I received and nobody helps me.",
 }
-
-NEXT_STEP = {
-    "assigned": "Routed automatically.",
-    "review": "The router is not confident enough. This complaint is in the review queue for a person to confirm.",
-    "tie": "Two categories have the same score. This complaint is in the review queue for a person to decide.",
-    "unassigned": "No category had enough evidence. This complaint is in the review queue as unassigned.",
-}
-
 
 def load_example():
     choice = st.session_state.get("example")
@@ -65,20 +61,22 @@ with desk:
                 icon=":material/edit_note:",
             )
         else:
+            typed, text = text, mask(text)   # card numbers and similar are never saved
             try:
                 result = get_router().route(text)
                 urgency, urgency_matches = detect_urgency(text)
                 ml = get_ml()
                 ml_result = ml.predict(text) if ml else None
-                row_id = save_complaint(text, result, urgency, urgency_matches, ml_result=ml_result)
+                row_id = save_complaint(text, result, urgency, urgency_matches, ml_result=ml_result,
+                                        created_by=current_user()["username"])
             except Exception as error:  # show a clear message instead of a crash
                 st.error(f"The complaint could not be analyzed: {error}", icon=":material/error:")
             else:
                 st.session_state["latest"] = {
                     "id": row_id, "result": result, "urgency": urgency,
-                    "urgency_matches": urgency_matches, "ml": ml_result,
+                    "urgency_matches": urgency_matches, "ml": ml_result, "masked": text != typed,
                 }
-                st.toast(f"Complaint #{row_id} analyzed and saved.", icon=":material/check:")
+                st.toast(f"{ticket_code(row_id)} analyzed and saved.", icon=":material/check:")
                 with st.spinner("Saving the result..."):
                     submit(row_id)   # creates the Zendesk ticket, if connected
 
@@ -107,11 +105,22 @@ with result_side:
             latest["id"], heading, status, result["confidence"], get_router().review_threshold,
             result["complaint"], result["matched_terms"].get(best, [])[:8], latest["urgency_matches"],
             alternatives=[(short(c), share) for c, share in result["top_alternatives"]],
-            second_opinion=opinion, note=NEXT_STEP.get(status, ""),
-            ticket=complaint_ticket(latest["id"], needs_review=status != "assigned"),
+            second_opinion=opinion, note=explain(status, result["confidence"], short(result["top_alternatives"][1][0])),
+            code=ticket_code(latest["id"]), ticket=complaint_ticket(latest["id"], needs_review=status != "assigned"),
         )
 
 if latest:
+    if latest["masked"]:
+        st.info("Sensitive details in the text were hidden before saving.", icon=":material/visibility_off:")
+    texts = {row["id"]: row["complaint"] for row in history().to_dict("records")}
+    alike = similar_pairs(texts, only=latest["id"])[:3]
+    if alike:
+        st.warning(
+            "It may be a duplicate of " + ", ".join(f"{ticket_code(other)} ({score:.0%} alike)" for _, other, score in alike)
+            + ". Open it in the inbox to compare them and mark it as a duplicate.", icon=":material/content_copy:")
+    if st.button("Open in the inbox", icon=":material/inbox:", key="open_latest"):
+        st.session_state["open_case"] = latest["id"]
+        st.switch_page("app_pages/inbox.py")
     with st.expander("Scores behind the confidence"):
         st.dataframe(
             [{"Category": short(c), "Score": score, "Confidence": latest["result"]["confidences"][c]}

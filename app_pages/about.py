@@ -22,7 +22,7 @@ steps = [
                            "A category's score is the sum of its keywords found, each counted once."),
     ("Check confidence", f"Scores become a confidence (softmax, temperature {router.temperature}). "
                          f"{router.review_threshold:.0%} or more is routed. Below that, or on a tie, a person decides."),
-    ("Check urgency", "A separate phrase matcher flags urgent words and understands negation: "
+    ("Check urgency", "A separate phrase and pattern matcher flags urgent situations and understands negation: "
                       "“card stolen” is urgent, “card not stolen” is not."),
 ]
 ui.draw('<div class="steps">' + "".join(f"<div><h3>{h}</h3><p>{p}</p></div>" for h, p in steps) + "</div>")

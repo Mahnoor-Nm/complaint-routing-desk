@@ -31,7 +31,7 @@ dataset files: `evaluation_30.csv`, `urgency_test_cases.csv`,
 | Task | ZIP only | Also needs the CSV |
 |---|---|---|
 | Run and demo the app | Yes | |
-| Run the 70 tests and the urgency evaluation | Yes | |
+| Run the 134 tests and the urgency evaluation | Yes | |
 | Reproduce the final evaluation (`evaluate_final.py`) | | Yes |
 | Retrain (`build_router.py`, `build_ml.py`) | | Yes |
 
@@ -54,7 +54,8 @@ venv\Scripts\python.exe -m pytest -v
 venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-All 70 tests should pass, and the app opens at http://localhost:8501. Press
+All 134 tests should pass, and the app opens at http://localhost:8501. On the first start it
+asks you to create the admin account. Press
 Ctrl+C in PowerShell to stop it. If Windows blocks a file the first time, run
 the command again.
 
@@ -73,7 +74,7 @@ venv\Scripts\python.exe build_ml.py
 
 ## 3. Demo script (about 3 minutes)
 
-The pages are in the menu at the top.
+Sign in first. The pages are in the menu on the left.
 
 1. **Analyze complaint:** click the example **Stolen card**, then **Analyze complaint**.
    A routing slip appears.
@@ -87,14 +88,13 @@ The pages are in the menu at the top.
    is detected, and "stolen" is struck through in the text.
 3. Try **Unclear**. There is too little evidence, so it is stamped **Unassigned** and
    goes to the review queue.
-4. **Review queue:** pick a complaint, choose the **Final category**, then **Save
-   decision**. It moves out of the queue and appears in History as "Confirmed by
-   reviewer" or "Corrected by reviewer".
+4. **Review queue:** pick a complaint, choose the **Department**, then **Save
+   decision**. It moves out of the queue and gets the status **New**.
+   **Complaint inbox:** open it there, assign it, press **Start work**, add a note, then **Resolve**.
 5. **Integrations** (optional): shows the Zendesk connection, tickets and activity log. To
    connect an account, follow `ZENDESK_SETUP.md`. Never show `secrets.toml` in the video.
-6. **Dashboard:** the sorting rack shows one tray per category, with urgent, waiting
-   and settled complaints in different colors. **History:** select a row to open its
-   routing slip. Stop and restart the app: everything is still there.
+6. **Dashboard:** one tray per department, the trend and the live activity.
+   **Analytics:** download the PDF report. Stop and restart the app: everything is still there.
 7. **How it works:** the method, the final results, and the 18 → 9 category mapping.
 
 None of the five examples is confident enough to be routed automatically. To show the
@@ -124,8 +124,10 @@ look at the 519 test complaints while tuning. Tune on the validation split only
   second opinion, because the assignment assesses the keyword router.
 - Older versions of the app and old analysis scripts are not in the ZIP. Xange
   still has them in the original project folder.
-- To clear the app history: close the app and delete `complaints.db`. A new,
-  empty one is created on the next start.
+- To clear all data: close the app and delete `complaints.db`. A new, empty one is created on
+  the next start. This also deletes the user accounts.
+- Forgotten password: an admin can reset it on the Settings page. If the only admin forgets
+  it, nobody can, so keep a second admin account.
 
 ## 6. Still to do before submission (due 31 Dec 2026, 11:59 PM PKT)
 
@@ -154,6 +156,12 @@ debugging, testing and documentation of this project.
   queue, redesigned application pages, automated tests and evaluation scripts. It
   also fixed bugs, ran tests and evaluations, and prepared the README and handover
   documents.
+- **Claude** was used again on 23 December 2026 for urgency detector version 2, the
+  redesign and the Zendesk connection, and on 25 December 2026 for the third version of
+  the app. On 25 December it wrote the code of urgency detector version 3, the inbox and
+  case work, response targets, sign-in and roles, audit log, analytics, reports, duplicate
+  detection, masking, backups and their tests. The feature list came from a review that
+  the team supplied.
 
 The team made the key project decisions, including retaining the weighted keyword
 router as the main routing method, presenting the ML model only as a second opinion,

@@ -7,7 +7,7 @@ The handover package is two files:
 
 | File | Size | Contents |
 |---|---|---|
-| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 74 files in one `Complaint_Routing_Desk` folder |
+| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 75 files in one `Complaint_Routing_Desk` folder |
 | `cleaned_complaints.csv` | 257 MB | Cleaned dataset, supplied separately. Copy it into `dataset/` to retrain or to run `evaluate_final.py` |
 
 SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
@@ -78,7 +78,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `.gitignore` | 1 KB | Files that git leaves out |
 | `.gitattributes` | 1 KB | Keeps git from changing line endings |
 
-### Training, evaluation and tests (12 files)
+### Training, evaluation and tests (13 files)
 
 | File | Size | Purpose |
 |---|---|---|
@@ -91,6 +91,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `experiments/router_variants.py` | 3 KB | Validation-only experiment |
 | `tests/test_v1_router_urgency_db.py` | 5 KB | Automated tests |
 | `tests/test_v2_router_mapping_review.py` | 7 KB | Automated tests |
+| `.github/workflows/tests.yml` | 1 KB | Runs the tests on GitHub after every push |
 | `tests/test_zendesk.py` | 10 KB | Automated tests for the Zendesk connection |
 | `tests/fake_zendesk.py` | 5 KB | Local stand-in for Zendesk used by the tests |
 | `tests/test_urgency_v2.py` | 2 KB | Automated tests for urgency version 2 |

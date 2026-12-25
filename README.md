@@ -317,6 +317,8 @@ The 70 automated tests:
 venv\Scripts\python.exe -m pytest -v
 ```
 
+GitHub also runs these tests after every push (`.github/workflows/tests.yml`).
+
 Urgency on all three sets of 30 cases:
 
 ```powershell

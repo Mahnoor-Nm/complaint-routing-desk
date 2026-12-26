@@ -25,6 +25,7 @@ MAX_WRONG_CODES = 5
 
 REPORT, CHECK, SEND, CHANGE, SKIP, UNSURE = (
     "Report a problem", "Check my complaint", "Send it", "Start again", "Skip", "I'm not sure")
+NO_CODE = "I don't have a code"
 STATUS, ANOTHER = "What is the status?", "Report another problem"
 
 # Button -> the sentence added to the complaint. The router reads it like any other sentence.
@@ -54,6 +55,8 @@ WANTS_STATUS = re.compile(r"\b(?:status of|check (?:on )?(?:my|the|a) (?:complai
                           r"riq-?\d+)\b", re.IGNORECASE)
 WANTS_PERSON = re.compile(r"\b(?:talk|speak|chat|connect me) (?:to|with) (?:an? |the |your )?"
                           r"(?:real |live )?(?:human|person|agent|someone|staff|representative)\b", re.IGNORECASE)
+LOST_CODE = re.compile(r"\b(?:no|not|don'?t|haven'?t|didn'?t|never|lost|lose|forgot|forgotten|where|what|which)\b",
+                       re.IGNORECASE)
 HAS_TIME = re.compile(r"\b(?:today|tonight|yesterday|ago|last|since|this (?:morning|week|month|year)|recently|"
                       r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|june|july|august|"
                       r"september|october|november|december|(?:19|20)\d\d|(?:days?|weeks?|months?|years?) (?:now|later))\b",
@@ -69,7 +72,7 @@ def say(chat, text, options=()):
 
 def start():
     chat = {"messages": [], "options": [], "step": "problem", "parts": [], "asked": [], "wrong": 0,
-            "number": None, "seen": 0, "own": [], "topic": None}
+            "number": None, "seen": 0, "own": [], "topic": None, "code": None}
     say(chat, "Hello! I'm the ResolveIQ assistant, an automated helper. Tell me what went wrong in your own words, "
               "and I'll pass it to the right team. Please don't share card numbers, PINs or passwords.",
         [REPORT, CHECK])
@@ -88,13 +91,23 @@ def complaint_text(chat):
 
 
 def restart(chat, words="No problem. Please tell me what went wrong."):
-    chat.update(step="problem", parts=[], asked=[], number=None, seen=0, topic=None)
+    chat.update(step="problem", parts=[], asked=[], number=None, seen=0, topic=None, code=None)
     say(chat, words, [CHECK])
 
 
 def ask_number(chat):
     chat["step"] = "number"
-    say(chat, "Please type your complaint number, such as RIQ-0012.", [REPORT])
+    chat["code"] = None
+    say(chat, "I need two things: your complaint number, such as RIQ-0012, and your tracking code. You got both in "
+              "this chat when you sent the complaint. Please type the number first.", [NO_CODE, REPORT])
+
+
+def explain_code(chat):
+    chat["step"] = "number"
+    say(chat, "The tracking code is shown in this chat right after you send a complaint, together with the number. "
+              "It keeps your complaint private, so I can't show anything with the number alone.\n\n"
+              "If you lost the code, or if our staff wrote the complaint down for you, please ask our staff for a new "
+              "code. If you have not sent a complaint yet, choose **Report a problem**.", [CHECK, REPORT])
 
 
 def choose_topic(chat, topic):
@@ -148,12 +161,14 @@ def add_part(chat, text, router):
 def send(chat, router, ml, path):
     number, code = chats.register(complaint_text(chat), router, ml, path)
     view, targets = chats.customer_view(number, path), load_settings(path)
-    chat.update(step="open", number=number, seen=0, parts=[])
+    chat.update(step="open", number=number, seen=0, parts=[], code=code)
     high = view["priority"] == "High"
     team = (f"I've sent it to our {PRODUCT_NAMES[view['team']].lower()} team." if view["team"]
             else "One of our staff will read it and choose the right team.")
-    lines = [f"Thank you. Your complaint number is **{ticket_code(number)}** and your tracking code is **{code}**. "
-             "Please save both. You need them to check your complaint later.", team]
+    say(chat, "Thank you, your complaint is saved. **Please write down these two things now.** You need both to check "
+              "your complaint later, and the code can't be shown again after you close or refresh this page.")
+    chat["messages"].append(("code", f"Complaint number: **{ticket_code(number)}**\nTracking code: **{code}**"))
+    lines = [team]
     lines.append(f"It is marked **{'urgent' if high else 'normal priority'}**. Our target for a first reply is "
                  f"{in_words(targets['target_high' if high else 'target_normal'])}. Replies appear in this chat.")
     if high:
@@ -175,7 +190,7 @@ def answer(chat, typed, router, ml=None, path=DATABASE_PATH):
         return
     step = chat["step"]
     # A tracking code is a secret, so it is not repeated on the screen.
-    chat["messages"].append(("user", "••••-••••" if step == "code" and text != REPORT else text))
+    chat["messages"].append(("user", "••••-••••" if step == "code" and not LOST_CODE.search(text) and text not in (REPORT, CHECK) else text))
     if text != typed.strip():
         say(chat, "I hid a sensitive detail in your message. We never need full card numbers, PINs or passwords.",
             chat["options"])
@@ -192,13 +207,16 @@ def _answer(chat, step, text, router, ml, path):
                            and WANTS_STATUS.search(text)):
         ask_number(chat)
 
+    elif text == NO_CODE or (step in ("number", "code") and LOST_CODE.search(text)):
+        explain_code(chat)
     elif step == "number":
         found = re.search(r"\d{1,9}", text)
         if not found:
-            say(chat, "I need the number, such as RIQ-0012.", [REPORT])
+            say(chat, "I need the number, such as RIQ-0012.", [NO_CODE, REPORT])
             return
         chat["number"], chat["step"] = int(found.group()), "code"
-        say(chat, "And your tracking code? It has 8 letters and numbers.", [REPORT])
+        say(chat, "Now your tracking code. It has 8 letters and numbers, such as ABCD-2345, and was shown together with your "
+                  "complaint number.", [NO_CODE, REPORT])
     elif step == "code":
         if chat["wrong"] >= MAX_WRONG_CODES:
             raise chats.ChatError("There were too many wrong tries in this chat. Please try again later.")
@@ -209,7 +227,7 @@ def _answer(chat, step, text, router, ml, path):
         else:
             chat["wrong"] += 1
             chat["step"] = "number"
-            say(chat, "That number and code don't match. Please type your complaint number again.", [REPORT])
+            say(chat, "That number and code don't match. Please type your complaint number again.", [NO_CODE, REPORT])
 
     elif step == "open":
         if text == STATUS or (len(text.split()) <= 8 and WANTS_STATUS.search(text)):

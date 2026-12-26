@@ -3,7 +3,7 @@ Storage of the customer chat: who may read which complaint, and the messages.
 
 A customer has no account. Each complaint made in the chat gets a tracking code,
 shown once. Reading a complaint needs its number and that code. Only a hash of
-the code is stored. chatbot.py decides what the assistant says.
+the code is stored, so a lost code can only be replaced, by staff. chatbot.py decides what the assistant says.
 """
 
 import hashlib
@@ -54,11 +54,27 @@ def register(text, router, ml=None, path=DATABASE_PATH):
         raise ChatError("We are receiving many complaints right now. Please try again later.")
     number = save_complaint(text, router.route(text), *detect_urgency(text), path=path,
                             ml_result=ml.predict(text) if ml else None, created_by=CHAT_USER)
-    code = "".join(secrets.choice(CODE_LETTERS) for _ in range(CODE_LENGTH))
     with connect(path) as db, db:
-        db.execute("INSERT INTO chats (complaint_id, code) VALUES (?, ?)", (number, hash_code(code)))
+        code = save_code(db, number)
     submit(number, path)   # creates the Zendesk ticket, if connected
-    return number, f"{code[:4]}-{code[4:]}"
+    return number, code
+
+
+def save_code(db, number):
+    """Make a tracking code. An earlier code of the complaint stops working."""
+    code = "".join(secrets.choice(CODE_LETTERS) for _ in range(CODE_LENGTH))
+    db.execute("INSERT INTO chats (complaint_id, code) VALUES (?, ?) "
+               "ON CONFLICT (complaint_id) DO UPDATE SET code = excluded.code", (number, hash_code(code)))
+    return f"{code[:4]}-{code[4:]}"
+
+
+def new_code(number, by, path=DATABASE_PATH):
+    """Staff replace a lost code, or give one to a complaint that was not made in the chat."""
+    with connect(path) as db, db:
+        get_case(db, number)
+        code = save_code(db, number)
+        audit(db, by, "New tracking code", number)   # the code itself is never logged
+    return code
 
 
 def find(number, code, path=DATABASE_PATH):
@@ -108,7 +124,7 @@ def staff_reply(number, body, by, path=DATABASE_PATH):
     with connect(path) as db, db:
         db.execute("BEGIN IMMEDIATE")
         if not db.execute("SELECT 1 FROM chats WHERE complaint_id = ?", (number,)).fetchone():
-            raise CaseError("This complaint did not come from the chat.")
+            raise CaseError("This customer has no tracking code yet, so nobody could read the reply.")
         db.execute("INSERT INTO chat_messages (complaint_id, author, body, at) VALUES (?, ?, ?, ?)",
                    (number, by, body, now()))
         db.execute("UPDATE complaints SET first_response_at = COALESCE(first_response_at, ?) WHERE id = ?",

@@ -31,7 +31,7 @@ dataset files: `evaluation_30.csv`, `urgency_test_cases.csv`,
 | Task | ZIP only | Also needs the CSV |
 |---|---|---|
 | Run and demo the app | Yes | |
-| Run the 153 tests and the urgency evaluation | Yes | |
+| Run the 158 tests and the urgency evaluation | Yes | |
 | Reproduce the final evaluation (`evaluate_final.py`) | | Yes |
 | Retrain (`build_router.py`, `build_ml.py`) | | Yes |
 
@@ -54,7 +54,7 @@ venv\Scripts\python.exe -m pytest -v
 venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-All 153 tests should pass, and the app opens at http://localhost:8501. On the first start it
+All 158 tests should pass, and the app opens at http://localhost:8501. On the first start it
 asks you to create the admin account. Press
 Ctrl+C in PowerShell to stop it. If Windows blocks a file the first time, run
 the command again.

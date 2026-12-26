@@ -9,7 +9,7 @@ import ui_design as ui
 from accounts import user_names
 from cases import (NEXT, OPEN, CaseError, add_note, assign, load_audit, load_notes, mark_duplicate, set_priority,
                    set_status, target_state, ticket_code)
-from chats import has_chat, load_messages, staff_reply
+from chats import has_chat, load_messages, new_code, staff_reply
 from duplicates import similar_pairs
 from tickets import submit
 from ui_shared import department, saved_slip, score_table
@@ -49,6 +49,10 @@ def save_note(number, by):
 
 def send_reply(number, by):
     act(staff_reply, number, st.session_state[f"reply_{number}"], by, done="The customer can now see your reply.")
+
+
+def give_code(number, by):
+    st.session_state["new_code"] = (number, new_code(number, by))
 
 
 @st.fragment(run_every="10s")
@@ -118,6 +122,16 @@ def show_case(row, cases, user):
                 st.text_area("Reply to the customer", key=f"reply_{number}", height=90, max_chars=2000,
                              placeholder="The customer sees this in the chat.")
                 st.form_submit_button("Send reply", icon=":material/send:", on_click=send_reply, args=(number, by))
+
+        with st.expander("Tracking code for the customer"):
+            st.caption("The customer needs a code to read this complaint in the chat. Make a new one if they lost it or "
+                       "never had one. First make sure you are talking to the right person. An old code stops working.")
+            st.button("Make a new code", icon=":material/key:", key=f"code_{number}", on_click=give_code,
+                      args=(number, by))
+            made_for, made = st.session_state.get("new_code", (None, None))
+            if made_for == number:
+                st.code(f"{ticket_code(number)}   {made}", language=None)
+                st.caption("Give both to the customer now. The code is not saved in a readable form.")
 
         with st.form(f"notes_{number}", clear_on_submit=True, border=False):
             st.text_area("Internal note", key=f"note_{number}", height=90, max_chars=2000,

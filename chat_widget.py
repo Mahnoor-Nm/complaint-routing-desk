@@ -7,6 +7,7 @@ import streamlit as st
 
 import chatbot
 import ui_design as ui
+from cases import ticket_code
 from ui_shared import get_ml, get_router
 
 
@@ -33,7 +34,7 @@ def press(label):
 def bubble(who, text):
     """One message as HTML. Everything is escaped; only **bold** in the assistant's own words is kept."""
     body = escape(text)
-    if who == "assistant":
+    if who in ("assistant", "code"):
         body = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", body)
     name = "<small>Support team</small>" if who == "staff" else ""
     return f'<div class="msg {who}">{name}{body}</div>'
@@ -56,6 +57,10 @@ def panel(chat):
             ui.draw("<b>ResolveIQ support</b><p>Automated assistant. Our staff reply here too.</p>")
             st.button("", icon=":material/close:", key="chat_close", type="tertiary", help="Close the chat",
                       on_click=close_chat)
+        if chat.get("code"):   # stays in view, however long the conversation gets
+            with st.container(key="chat_code", gap=None):
+                st.caption("Save your complaint number and tracking code:")
+                st.code(f"{ticket_code(chat['number'])}   {chat['code']}", language=None)
         messages = st.container()
         buttons = st.container(horizontal=True, key="chat_options", gap="small")
         typed = st.session_state.pop("chat_pressed", None)

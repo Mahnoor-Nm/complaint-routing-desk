@@ -31,7 +31,7 @@ with st.expander("How fast will you reply?"):
              f"{in_words(targets['target_normal'])} for others. Replies appear in the chat.")
 with st.expander("How do I read a reply later?"):
     st.write("Open the chat, choose **Check my complaint**, and enter your complaint number and tracking code. "
-             "We can't show the tracking code again, so please save it.")
+             "Both are shown when you send the complaint. If you lost the code, our staff can give you a new one.")
 with st.expander("What should I not share?"):
     st.write("Never send full card numbers, PINs, security codes or passwords. We don't need them, and the chat "
              "hides the common formats before anything is saved.")

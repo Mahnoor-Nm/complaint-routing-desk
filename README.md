@@ -364,14 +364,16 @@ closed, the button shows how many new replies there are.
    customer wants. Urgent complaints skip those last two questions.
 2. The customer checks the text and sends it. The answers are part of the complaint text, so the
    router and the urgency detector read them like any other sentence.
-3. The customer gets a complaint number and a tracking code. Both are needed to open the complaint again.
+3. The customer gets a complaint number and a tracking code. Both are needed to open the complaint again,
+   because the number alone is easy to guess. They stay at the top of the chat window until the page is closed or refreshed.
 4. Staff see the complaint in the inbox and can reply there. The reply appears in the chat and counts as
    the first response. The filter **Customer is waiting** shows complaints whose last message is
    from the customer. An urgent later message raises the priority to High.
 
 The assistant (`chatbot.py`) follows fixed rules. It is not a language model, so it cannot answer general
 questions. Nobody signs in to the chat, so it accepts at most 20 new complaints per hour. The tracking
-code is stored only as a hash and cannot be shown again. If Zendesk is connected, chat complaints become
+code is stored only as a hash and cannot be shown again. If a customer lost it, or the complaint was made on the
+Analyze page, staff can make a new code in the inbox (**Tracking code for the customer**). If Zendesk is connected, chat complaints become
 tickets with the tag `customer_chat`, but the later chat messages stay in ResolveIQ.
 
 ## Zendesk integration (optional)
@@ -389,7 +391,7 @@ tickets with the tag `customer_chat`, but the later chat messages stay in Resolv
 
 ## Run the tests and evaluations
 
-The 153 automated tests:
+The 158 automated tests:
 
 ```powershell
 venv\Scripts\python.exe -m pytest -v

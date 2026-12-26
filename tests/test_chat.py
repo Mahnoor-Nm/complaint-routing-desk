@@ -39,7 +39,7 @@ def last(chat):
 
 
 def code_of(chat):
-    return re.search(r"[A-Z0-9]{4}-[A-Z0-9]{4}", last(chat)).group()
+    return re.search(r"code: \*\*([A-Z0-9]{4}-[A-Z0-9]{4})", dict(chat["messages"])["code"])[1]
 
 
 def test_a_complete_complaint_needs_no_questions(db):
@@ -49,7 +49,7 @@ def test_a_complete_complaint_needs_no_questions(db):
     talk(db, "yes", chat=chat)
     row = cases.load_cases(db).iloc[0]
     assert (row["complaint"], row["final_category"], row["created_by"]) == (CLEAR, "Mortgage", "customer chat")
-    assert "RIQ-0001" in last(chat) and "Mortgage team" in last(chat).replace("mortgage", "Mortgage")
+    assert "RIQ-0001" in dict(chat["messages"])["code"] and "mortgage team" in last(chat)
 
 
 def test_missing_details_are_asked_once_each(db):
@@ -127,6 +127,27 @@ def test_a_complaint_opens_only_with_its_own_code(db):
     assert code_of(second) != code
 
 
+@pytest.mark.parametrize("words", ["I don't have a code", "i dont haave any", "i dont have", "where is the code?"])
+def test_a_customer_without_a_code_gets_an_explanation(db, words):
+    talk(db, CLEAR, "yes")
+    visitor = talk(db, "Check my complaint", "RIQ-0001", words)
+    assert "ask our staff for a new code" in last(visitor)
+    assert ("user", words) in visitor["messages"] and visitor["wrong"] == 0
+    assert "Mortgage" not in str(visitor)   # the number alone shows nothing about the complaint
+
+
+def test_staff_can_replace_a_code_or_give_a_first_one(db):
+    from database import save_complaint
+    old = code_of(talk(db, CLEAR, "yes"))
+    new = chats.new_code(1, "sara", db)
+    assert not chats.find(1, old, db) and chats.find(1, new, db)
+    office = save_complaint(CLEAR, get_router().route(CLEAR), "Normal", [], path=db)
+    visitor = talk(db, "Check my complaint", str(office), chats.new_code(office, "sara", db))
+    assert "RIQ-0002: **New**" in last(visitor)
+    log = cases.load_audit(1, path=db)
+    assert log.iloc[0]["action"] == "New tracking code" and new not in log.to_string()
+
+
 def test_wrong_codes_are_limited(db):
     code = code_of(talk(db, CLEAR, "yes"))
     visitor = talk(db, "Check my complaint", *["1", "AAAA-AAAA"] * chatbot.MAX_WRONG_CODES, "1", code)
@@ -188,7 +209,8 @@ def test_the_page_works_without_signing_in_and_shows_no_staff_page():
     app.chat_input(key="chat_text").set_value(CLEAR).run()
     app.button(key="chat_Send it").click().run()
     assert not app.exception
-    assert "RIQ-0001" in app.session_state["chat"]["messages"][-1][1]
+    chat = app.session_state["chat"]
+    assert app.code[0].value == f"RIQ-0001   {chat['code']}"   # stays above the messages
     assert "user" not in app.session_state
     try:
         app.switch_page("app_pages/inbox.py").run()
@@ -220,4 +242,7 @@ def test_staff_answer_a_customer_from_the_inbox():
     analyze(app, "My student loan servicer has not applied my last two student loan payments.")
     app.session_state["open_case"] = 2
     go(app, "inbox")
-    assert not [t for t in app.text_area if t.key == "reply_2"]   # not from the chat: nobody would read a reply
+    assert not [t for t in app.text_area if t.key == "reply_2"]   # no tracking code: nobody could read a reply
+    app.button(key="code_2").click().run()
+    assert not app.exception and chats.find(2, app.code[0].value.split()[1])
+    assert [t for t in app.text_area if t.key == "reply_2"]

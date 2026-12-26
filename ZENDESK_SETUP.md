@@ -46,6 +46,7 @@ says what Zendesk answered. Then analyze a sample complaint and open its ticket.
 | Routed automatically | Straight away |
 | High priority, but the department is uncertain | Straight away, marked "Department not decided". The reviewer's decision is added later as an internal note |
 | Normal priority and uncertain | After a person decides in the review queue |
+| Made in the customer chat | By the same rules, with the extra tag `customer_chat`. Later chat messages are not sent |
 | Saved before Zendesk was connected | When a person reviews it, or by hand on the Integrations page |
 
 A ticket holds the complaint text, department, confidence, deciding keywords, priority

@@ -31,7 +31,7 @@ dataset files: `evaluation_30.csv`, `urgency_test_cases.csv`,
 | Task | ZIP only | Also needs the CSV |
 |---|---|---|
 | Run and demo the app | Yes | |
-| Run the 134 tests and the urgency evaluation | Yes | |
+| Run the 150 tests and the urgency evaluation | Yes | |
 | Reproduce the final evaluation (`evaluate_final.py`) | | Yes |
 | Retrain (`build_router.py`, `build_ml.py`) | | Yes |
 
@@ -54,7 +54,7 @@ venv\Scripts\python.exe -m pytest -v
 venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-All 134 tests should pass, and the app opens at http://localhost:8501. On the first start it
+All 150 tests should pass, and the app opens at http://localhost:8501. On the first start it
 asks you to create the admin account. Press
 Ctrl+C in PowerShell to stop it. If Windows blocks a file the first time, run
 the command again.
@@ -93,9 +93,11 @@ Sign in first. The pages are in the menu on the left.
    **Complaint inbox:** open it there, assign it, press **Start work**, add a note, then **Resolve**.
 5. **Integrations** (optional): shows the Zendesk connection, tickets and activity log. To
    connect an account, follow `ZENDESK_SETUP.md`. Never show `secrets.toml` in the video.
-6. **Dashboard:** one tray per department, the trend and the live activity.
+6. **Customer chat:** open http://localhost:8501/support in a second browser window and report a sample
+   problem. Reply to it from the **Complaint inbox**, and the reply appears in the chat within a few seconds.
+7. **Dashboard:** one tray per department, the trend and the live activity.
    **Analytics:** download the PDF report. Stop and restart the app: everything is still there.
-7. **How it works:** the method, the final results, and the 18 → 9 category mapping.
+8. **How it works:** the method, the final results, and the 18 → 9 category mapping.
 
 None of the five examples is confident enough to be routed automatically. To show the
 **Routed** stamp, find a complaint that reaches 70% before you record.
@@ -112,6 +114,7 @@ To trace a result in code for the individual demo, follow:
 | Change how keyword weights are learned | `build_router.py`, then run it again |
 | Change the label mapping | `category_mapping.py` (keep the reasons in `NOTES`) |
 | Change the look of the app | `.streamlit/config.toml` (widget colors) and `static/theme.css` (everything else) |
+| Change what the chat assistant asks or says | `chatbot.py` |
 | Change a page | `app_pages/<page>.py` |
 
 After a change, run `venv\Scripts\python.exe -m pytest -v`. If you change a model, **don't**
@@ -161,7 +164,8 @@ debugging, testing and documentation of this project.
   the app. On 25 December it wrote the code of urgency detector version 3, the inbox and
   case work, response targets, sign-in and roles, audit log, analytics, reports, duplicate
   detection, masking, backups and their tests. The feature list came from a review that
-  the team supplied.
+  the team supplied. On 26 December 2026 it wrote the customer chat and its tests, at the
+  request of the team.
 
 The team made the key project decisions, including retaining the weighted keyword
 router as the main routing method, presenting the ML model only as a second opinion,

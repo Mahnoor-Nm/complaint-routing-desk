@@ -48,6 +48,8 @@ def sign_in_page():
                         st.error(str(error), icon=":material/error:")
                     else:
                         st.rerun()
+            st.page_link("app_pages/support.py", label="Are you a customer? Chat with support",
+                         icon=":material/forum:")
             return
 
         ui.title("Create the admin account",

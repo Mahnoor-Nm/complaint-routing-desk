@@ -17,7 +17,9 @@ A Streamlit app that takes a consumer complaint written in plain English and:
 5. **Saves everything** in SQLite (`complaints.db`), so results survive a restart.
 6. **Works as a small support desk.** Every complaint has a ticket ID, status, priority, agent,
    notes and a response target. There are user accounts, an audit log, reports and backups.
-7. **Can create support tickets in Zendesk** (optional). The finished result is sent through
+7. **Has a customer chat.** A customer describes a problem without an account. A rule-based assistant asks
+   for missing details, and the same router and urgency detector process the complaint.
+8. **Can create support tickets in Zendesk** (optional). The finished result is sent through
    Zendesk's REST API, and the ticket ID and delivery status are saved. Zendesk takes no part
    in routing or urgency detection, and the app works fully without it.
 
@@ -327,6 +329,7 @@ The menu is on the left. Integrations and Audit log are only for admins:
 | Analyze complaint | Enter a complaint (or pick an example) to get a routing slip: the category, confidence, the deciding words highlighted in the text, keyword weights, urgency and the ML second opinion |
 | Review queue | Confirm or correct uncertain complaints; urgent ones are listed first |
 | Complaint inbox | Search by ticket ID or words; filter by status, department, agent, priority, overdue or possible duplicates. Open a complaint to start, resolve or close it, assign it, change its priority, add notes, mark it as a duplicate and see its history |
+| Customer chat | The page for customers (`/support`). It works without signing in, see below |
 | Urgent cases | Open high-priority and overdue complaints, most urgent first |
 | Analytics | Trends, departments, agents, response targets, PDF and CSV reports |
 | Integrations | Zendesk connection test, tickets with both IDs, delivery status with retry, log of all or only failed requests |
@@ -350,6 +353,25 @@ The menu is on the left. Integrations and Audit log are only for admins:
 - **Passwords** are stored as salted scrypt hashes. Five wrong tries lock an account for 5 minutes.
 - The database file itself is not encrypted, so anyone who can open the folder can read it.
 
+### Customer chat
+
+Customers open http://localhost:8501/support, or the link under the sign-in form.
+
+1. The customer describes the problem. If the router is not confident enough, the assistant asks
+   which product it is about. If the text does not say, it asks when it happened and what the
+   customer wants. Urgent complaints skip those last two questions.
+2. The customer checks the text and sends it. The answers are part of the complaint text, so the
+   router and the urgency detector read them like any other sentence.
+3. The customer gets a complaint number and a tracking code. Both are needed to open the complaint again.
+4. Staff see the complaint in the inbox and can reply there. The reply appears in the chat and counts as
+   the first response. The filter **Customer is waiting** shows complaints whose last message is
+   from the customer. An urgent later message raises the priority to High.
+
+The assistant (`chatbot.py`) follows fixed rules. It is not a language model, so it cannot answer general
+questions. Nobody signs in to the chat, so it accepts at most 20 new complaints per hour. The tracking
+code is stored only as a hash and cannot be shown again. If Zendesk is connected, chat complaints become
+tickets with the tag `customer_chat`, but the later chat messages stay in ResolveIQ.
+
 ## Zendesk integration (optional)
 
 `ZENDESK_SETUP.md` explains how to connect an account and which complaints are sent.
@@ -365,7 +387,7 @@ The menu is on the left. Integrations and Audit log are only for admins:
 
 ## Run the tests and evaluations
 
-The 134 automated tests:
+The 150 automated tests:
 
 ```powershell
 venv\Scripts\python.exe -m pytest -v
@@ -389,7 +411,7 @@ venv\Scripts\python.exe evaluate_final.py
 The tests cover preprocessing, routing, decisive keywords, confidence, ties,
 review, unassigned, empty and invalid input, the category mapping, the
 stolen/not-stolen urgency cases, negation scope, the version 2 and 3 urgency rules, SQLite persistence, the review
-queue, case work, accounts, masking, duplicates, reports, backups, the pages themselves, upgrading an old database, and the Zendesk connection (against a local stand-in,
+queue, case work, accounts, masking, duplicates, reports, backups, the customer chat, the pages themselves, upgrading an old database, and the Zendesk connection (against a local stand-in,
 so no account is needed).
 
 ## Limitations
@@ -415,6 +437,7 @@ so no account is needed).
 | File | Purpose |
 |---|---|
 | `app.py`, `app_pages/`, `ui_shared.py` | Streamlit app (entry point, pages, shared helpers) |
+| `chatbot.py`, `chats.py` | Customer chat: the assistant's rules, and its storage |
 | `ui_design.py`, `static/` | Look of the app: drawing helpers, styles and logo |
 | `router.py`, `text_processing.py`, `models/router_*.json` | Keyword router v2 and its dictionaries |
 | `build_router.py` | Learns the dictionaries and thresholds (development data only) |
@@ -457,7 +480,8 @@ debugging, testing and documentation of this project.
   the app. On 25 December it wrote the code of urgency detector version 3, the inbox and
   case work, response targets, sign-in and roles, audit log, analytics, reports, duplicate
   detection, masking, backups and their tests. The feature list came from a review that
-  the team supplied.
+  the team supplied. On 26 December 2026 it wrote the customer chat and its tests, at the
+  request of the team.
 
 The team made the key project decisions, including retaining the weighted keyword
 router as the main routing method, presenting the ML model only as a second opinion,

@@ -9,6 +9,7 @@ import ui_design as ui
 from accounts import user_names
 from cases import (NEXT, OPEN, CaseError, add_note, assign, load_audit, load_notes, mark_duplicate, set_priority,
                    set_status, target_state, ticket_code)
+from chats import has_chat, load_messages, staff_reply
 from duplicates import similar_pairs
 from tickets import submit
 from ui_shared import department, saved_slip, score_table
@@ -44,6 +45,22 @@ def change_priority(number, by):
 
 def save_note(number, by):
     act(add_note, number, st.session_state[f"note_{number}"], by, done="Note saved.")
+
+
+def send_reply(number, by):
+    act(staff_reply, number, st.session_state[f"reply_{number}"], by, done="The customer can now see your reply.")
+
+
+@st.fragment(run_every="10s")
+def chat_messages(number, names):
+    """The conversation with the customer. It looks for new messages by itself."""
+    messages = load_messages(number)
+    if not messages:
+        st.caption("No messages after the complaint yet.")
+    ui.draw("".join(
+        f'<div class="note{"" if message["author"] else " cust"}">'
+        f'<b>{escape(names.get(message["author"], message["author"]) if message["author"] else "Customer")}</b> '
+        f'<span class="mute">{message["at"][:16]}</span><p>{escape(message["body"])}</p></div>' for message in messages))
 
 
 def show_case(row, cases, user):
@@ -93,6 +110,14 @@ def show_case(row, cases, user):
                      format_func=lambda name: names.get(name, name), disabled=status not in OPEN)
         st.segmented_control("Priority", ["High", "Normal"], key=f"priority_{number}", on_change=change_priority,
                              args=(number, by), disabled=status not in OPEN)
+
+        if has_chat(number):
+            ui.draw("<h2>Customer chat</h2>")
+            chat_messages(number, names)
+            with st.form(f"replies_{number}", clear_on_submit=True, border=False):
+                st.text_area("Reply to the customer", key=f"reply_{number}", height=90, max_chars=2000,
+                             placeholder="The customer sees this in the chat.")
+                st.form_submit_button("Send reply", icon=":material/send:", on_click=send_reply, args=(number, by))
 
         with st.form(f"notes_{number}", clear_on_submit=True, border=False):
             st.text_area("Internal note", key=f"note_{number}", height=90, max_chars=2000,

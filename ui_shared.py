@@ -51,12 +51,12 @@ def short(category):
     return SHORT_NAMES.get(category, category)
 
 
-@st.cache_resource(show_spinner="Loading keyword router...")
+@st.cache_resource(show_spinner="Getting ready...")
 def get_router():
     return KeywordRouter.load()
 
 
-@st.cache_resource(show_spinner="Loading ML second opinion...")
+@st.cache_resource(show_spinner="Getting ready...")
 def get_ml():
     try:
         return MLSecondOpinion.load()
@@ -201,7 +201,8 @@ def volume(cases, weekly=False, last=14):
 FEED = {"Complaint received": ("none", "Received"), "Reviewed": ("ok", "Reviewed"),
         "Status: In Progress": ("wait", "Started"), "Status: Resolved": ("ok", "Resolved"),
         "Status: Closed": ("none", "Closed"), "Marked as duplicate": ("none", "Duplicate"),
-        "Reopened": ("wait", "Reopened"), "Assigned": ("wait", "Assigned"), "Priority: High": ("urg", "Raised to High")}
+        "Reopened": ("wait", "Reopened"), "Customer message": ("wait", "Customer wrote"),
+        "Reply to customer": ("ok", "Replied"), "Assigned": ("wait", "Assigned"), "Priority: High": ("urg", "Raised to High")}
 
 
 def recent_activity(limit):

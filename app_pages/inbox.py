@@ -6,6 +6,7 @@ import ui_design as ui
 from accounts import user_names
 from case_view import show_case
 from cases import STATUSES, target_state, ticket_code
+from chats import waiting_for_reply
 from duplicates import similar_pairs
 from reports import to_csv
 from session import current_user
@@ -30,7 +31,7 @@ with st.container(horizontal=True, vertical_alignment="bottom"):
     agents = st.multiselect("Agent", ["", *names], format_func=lambda a: names.get(a, "Nobody"),
                             placeholder="Any agent", width=210, key="inbox_agent")
     priority = st.segmented_control("Priority", ["High", "Normal"], key="inbox_priority")
-    only = st.pills("Show only", ["Overdue", "Possible duplicates"], key="inbox_only")
+    only = st.pills("Show only", ["Overdue", "Customer is waiting", "Possible duplicates"], key="inbox_only")
 
 view = data
 if search.strip():
@@ -53,6 +54,8 @@ if priority:
     view = view[view["priority"] == priority]
 if only == "Overdue":
     view = view[view["overdue"]]
+elif only == "Customer is waiting":
+    view = view[view["id"].isin(waiting_for_reply())]
 elif only:
     pairs = similar_pairs(dict(zip(data["id"], data["complaint"])))
     alike = {number for a, b, _ in pairs for number in (a, b)}

@@ -74,6 +74,15 @@ TABLES = """
         complaint_id INTEGER,
         detail TEXT
     );
+    -- Complaints made in the customer chat. The tracking code is stored as a hash.
+    CREATE TABLE IF NOT EXISTS chats (complaint_id INTEGER PRIMARY KEY, code TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS chat_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        complaint_id INTEGER NOT NULL,
+        author TEXT,                  -- username of the staff member, or NULL for the customer
+        body TEXT NOT NULL,
+        at TEXT NOT NULL
+    );
     -- Audit entries can be added, but not changed or removed.
     CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit_log
         BEGIN SELECT RAISE(ABORT, 'The audit log cannot be changed.'); END;
@@ -83,6 +92,8 @@ TABLES = """
 
 # Demonstration response targets in minutes. An admin can change them (Settings page).
 DEFAULT_SETTINGS = {"target_high": 30, "target_normal": 24 * 60}
+
+CHAT_USER = "customer chat"   # who saved a complaint made in the chat; usernames cannot contain a space
 
 REVIEW_STATUSES = ("review", "tie", "unassigned")
 TIE_SEPARATOR = " | "

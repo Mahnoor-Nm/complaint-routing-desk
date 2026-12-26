@@ -75,3 +75,8 @@
 .feed .mute{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .d .row{grid-template-columns:80px minmax(0,1fr) 200px 125px}.d .row.log{grid-template-columns:80px minmax(0,1fr) 200px 230px}
 @media(max-width:760px){.d .row,.d .row.log{grid-template-columns:minmax(0,1fr) auto}}
+
+/* Customer chat */
+.note.cust{border-left-color:var(--wait)}
+.quote{border-left:3px solid var(--lilac);padding:2px 0 2px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:1200px){.band{grid-template-columns:minmax(0,1fr)}}

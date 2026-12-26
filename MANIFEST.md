@@ -7,7 +7,7 @@ The handover package is two files:
 
 | File | Size | Contents |
 |---|---|---|
-| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 92 files in one `Complaint_Routing_Desk` folder |
+| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 96 files in one `Complaint_Routing_Desk` folder |
 | `cleaned_complaints.csv` | 257 MB | Cleaned dataset, supplied separately. Copy it into `dataset/` to retrain or to run `evaluate_final.py` |
 
 SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
@@ -15,7 +15,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 
 ## Complete list of files in the ZIP
 
-### App and router (37 files)
+### App and router (40 files)
 
 | File | Size | Purpose |
 |---|---|---|
@@ -36,12 +36,15 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `app_pages/settings.py` | 8 KB | Settings page |
 | `app_pages/integrations.py` | 8 KB | Integrations page (Zendesk) |
 | `app_pages/about.py` | 4 KB | How it works page |
+| `app_pages/support.py` | 2 KB | Customer chat page |
+| `chatbot.py` | 12 KB | Customer chat assistant (fixed rules) |
+| `chats.py` | 6 KB | Customer chat storage, tracking codes and replies |
 | `router.py` | 5 KB | Keyword router version 2 (the assessed method) |
 | `text_processing.py` | 2 KB | Text cleaning and phrase extraction |
 | `urgency.py` | 12 KB | Urgency detection with negation, version 3 |
 | `urgency_v2.py` | 4 KB | Urgency detection version 2, for comparison |
 | `cases.py` | 11 KB | Status, assignment, notes, response targets, audit log |
-| `case_view.py` | 6 KB | The case screen in the inbox |
+| `case_view.py` | 8 KB | The case screen in the inbox |
 | `accounts.py` | 7 KB | User accounts and passwords |
 | `session.py` | 3 KB | Sign-in screens |
 | `privacy.py` | 2 KB | Masking of sensitive details |
@@ -91,7 +94,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `.gitignore` | 1 KB | Files that git leaves out |
 | `.gitattributes` | 1 KB | Keeps git from changing line endings |
 
-### Training, evaluation and tests (17 files)
+### Training, evaluation and tests (18 files)
 
 | File | Size | Purpose |
 |---|---|---|
@@ -111,6 +114,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `tests/test_urgency_v3.py` | 3 KB | Automated tests for urgency version 3 |
 | `tests/test_cases.py` | 10 KB | Automated tests for case work, accounts, masking, reports and backups |
 | `tests/test_app.py` | 5 KB | Automated tests of the pages |
+| `tests/test_chat.py` | 8 KB | Automated tests for the customer chat |
 | `tests/conftest.py` | 1 KB | Keeps the tests away from the real database |
 
 ### Saved results (19 files)

@@ -42,6 +42,11 @@ ui.load_css()
 st.logo("static/logo.svg", size="large")
 
 
+def support_page():
+    """The customer chat. It is the only page that works without signing in."""
+    return st.Page("app_pages/support.py", title="Customer chat", icon=":material/forum:", url_path="support")
+
+
 def pages_for(user):
     pages = {
         "": [st.Page("app_pages/dashboard.py", title="Dashboard", icon=":material/dashboard:", default=True)],
@@ -50,6 +55,7 @@ def pages_for(user):
             st.Page("app_pages/inbox.py", title="Complaint inbox", icon=":material/inbox:"),
             st.Page("app_pages/review.py", title="Review queue", icon=":material/rate_review:"),
             st.Page("app_pages/urgent.py", title="Urgent cases", icon=":material/priority_high:"),
+            support_page(),
         ],
         "Insight": [
             st.Page("app_pages/analytics.py", title="Analytics", icon=":material/bar_chart:"),
@@ -68,7 +74,7 @@ def pages_for(user):
 
 user = session.current_user()
 if user is None:
-    page = st.navigation([st.Page(session.sign_in_page, title="Sign in")], position="hidden")
+    page = st.navigation([st.Page(session.sign_in_page, title="Sign in", default=True), support_page()], position="hidden")
 else:
     page = st.navigation(pages_for(user))
     session.sidebar(user)

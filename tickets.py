@@ -26,7 +26,7 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 
-from database import DATABASE_PATH, TIE_SEPARATOR, get_connection, now
+from database import CHAT_USER, DATABASE_PATH, TIE_SEPARATOR, get_connection, now
 from privacy import mask
 from zendesk import ZendeskError, get_client, load_settings
 
@@ -131,6 +131,9 @@ def ticket_content(row):
         strongest = suggestions[0] if suggestions else max(scores, key=scores.get, default=None)
         evidence = keywords.get(strongest, [])
         tags = ["needs_review"]
+
+    if row["created_by"] == CHAT_USER:
+        tags.append("customer_chat")
 
     lines = [complaint, "", "--- ResolveIQ analysis ---", f"Department: {department}"]
     if row["confidence"] is not None:

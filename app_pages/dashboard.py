@@ -29,7 +29,8 @@ def headline():
         heading, text = "Nothing is waiting for a person", "Every complaint has a department."
     else:
         heading = f"{waiting} complaint{' is' if waiting == 1 else 's are'} waiting for a person"
-        text = f"{numbers['open']} complaints are open, {numbers['high_open']} of them high priority."
+        text = (f"{numbers['open']} complaint{' is' if numbers['open'] == 1 else 's are'} open, "
+                f"{numbers['high_open']} of them high priority.")
     auto = f"{numbers['auto'] / numbers['total']:.0%}" if numbers["total"] else "—"
     average = numbers["resolution_minutes"]
     figures = [

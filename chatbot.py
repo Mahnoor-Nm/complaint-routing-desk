@@ -7,7 +7,7 @@ explained. It asks for a missing detail only when that helps:
   - when it happened, and what the customer wants, when the text does not say
 An urgent complaint skips the last two questions.
 
-A conversation is a plain dict, kept in the browser session by app_pages/support.py.
+A conversation is a plain dict, kept in the browser session by chat_widget.py.
 """
 
 import re
@@ -69,11 +69,18 @@ def say(chat, text, options=()):
 
 def start():
     chat = {"messages": [], "options": [], "step": "problem", "parts": [], "asked": [], "wrong": 0,
-            "number": None, "seen": 0, "own": []}
+            "number": None, "seen": 0, "own": [], "topic": None}
     say(chat, "Hello! I'm the ResolveIQ assistant, an automated helper. Tell me what went wrong in your own words, "
               "and I'll pass it to the right team. Please don't share card numbers, PINs or passwords.",
         [REPORT, CHECK])
     return chat
+
+
+def in_words(minutes):
+    """A response target for customers: '30 minutes', '24 hours'."""
+    if minutes % 60 or minutes > 48 * 60:
+        return f"{minutes} minutes" if minutes < 60 else duration(minutes)
+    return f"{minutes // 60} hour{'' if minutes == 60 else 's'}"
 
 
 def complaint_text(chat):
@@ -81,13 +88,22 @@ def complaint_text(chat):
 
 
 def restart(chat, words="No problem. Please tell me what went wrong."):
-    chat.update(step="problem", parts=[], asked=[], number=None, seen=0)
+    chat.update(step="problem", parts=[], asked=[], number=None, seen=0, topic=None)
     say(chat, words, [CHECK])
 
 
 def ask_number(chat):
     chat["step"] = "number"
     say(chat, "Please type your complaint number, such as RIQ-0012.", [REPORT])
+
+
+def choose_topic(chat, topic):
+    """A button outside the chat: check a complaint, or start one about a product."""
+    if topic == CHECK:
+        ask_number(chat)
+    else:
+        restart(chat, f"You chose **{topic}**. Please tell me what went wrong, with as much detail as you can.")
+        chat["topic"] = topic
 
 
 def next_question(chat, router):
@@ -122,6 +138,10 @@ def add_part(chat, text, router):
         say(chat, "That is too long for one complaint. Please shorten it.", chat["options"])
         return
     chat["parts"].append(text)
+    if chat["topic"]:   # chosen on the page before the chat started
+        chat["parts"].append(PRODUCTS[chat["topic"]][1])
+        chat["asked"].append("product")
+        chat["topic"] = None
     next_question(chat, router)
 
 
@@ -135,7 +155,7 @@ def send(chat, router, ml, path):
     lines = [f"Thank you. Your complaint number is **{ticket_code(number)}** and your tracking code is **{code}**. "
              "Please save both. You need them to check your complaint later.", team]
     lines.append(f"It is marked **{'urgent' if high else 'normal priority'}**. Our target for a first reply is "
-                 f"{duration(targets['target_high' if high else 'target_normal'])}. Replies appear in this chat.")
+                 f"{in_words(targets['target_high' if high else 'target_normal'])}. Replies appear in this chat.")
     if high:
         lines.append("If someone may be using your card or account right now, also call your bank on the number "
                      "printed on your card.")
@@ -233,6 +253,13 @@ def _answer(chat, step, text, router, ml, path):
         say(chat, "Please tell me a little more. What happened, and with which company or product?")
     else:
         add_part(chat, text, router)
+
+
+def unread(chat, path=DATABASE_PATH):
+    """How many staff replies the customer has not seen, because the chat window is closed."""
+    if chat["step"] != "open":
+        return 0
+    return sum(m["author"] is not None for m in chats.load_messages(chat["number"], chat["seen"], path))
 
 
 def staff_news(chat, path=DATABASE_PATH):

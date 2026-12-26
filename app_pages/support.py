@@ -1,63 +1,39 @@
-"""The customer chat. Works without signing in; chatbot.py decides the answers."""
-
-from html import escape
+"""The page for customers: what we can help with, and the chat. Works without signing in."""
 
 import streamlit as st
 
-import chatbot
 import ui_design as ui
-from ui_shared import get_ml, get_router
+from cases import load_settings
+from chat_widget import chat_widget, open_chat
+from chatbot import CHECK, PRODUCTS, in_words
 
 
-AVATARS = {"assistant": ":material/smart_toy:", "quote": ":material/smart_toy:",
-           "staff": ":material/support_agent:", "user": ":material/person:"}
+targets = load_settings()
 
-chat = st.session_state.setdefault("chat", chatbot.start())
+with st.container(key="help_top"):
+    ui.draw("<h1>How can we help?</h1><p>Tell us about a problem with your bank, card, loan or credit report. "
+            "Our assistant passes it to the right team.</p>")
+    with st.container(horizontal=True):
+        st.button("Report a problem", icon=":material/edit_note:", key="help_report", type="primary", on_click=open_chat)
+        st.button("Check my complaint", icon=":material/search:", key="help_check", on_click=open_chat, args=(CHECK,))
 
+ui.draw('<h2>What is your problem about?</h2><p class="mute">Choose one to start the chat.</p>')
+with st.container(horizontal=True, key="help_topics"):
+    for name in PRODUCTS:
+        st.button(name, key=f"topic_{name}", on_click=open_chat, args=(name,), width="stretch")
 
-def draw_message(who, text):
-    with st.chat_message("user" if who == "user" else "assistant", avatar=AVATARS[who]):
-        if who == "assistant":
-            st.markdown(text)      # written by chatbot.py
-        elif who == "staff":
-            ui.draw(f'<b>Support team</b><p style="white-space:pre-wrap">{escape(text)}</p>')
-        else:                      # typed by the customer, so it is escaped
-            ui.draw(f'<p class="{"quote" if who == "quote" else ""}" style="white-space:pre-wrap">{escape(text)}</p>')
+ui.draw('<h2>Common questions</h2>')
+with st.expander("What happens after I send a complaint?"):
+    st.write("You get a complaint number and a tracking code. The complaint goes to the team for your product. "
+             "If the right team is not clear, a member of our staff decides.")
+with st.expander("How fast will you reply?"):
+    st.write(f"Our target for a first reply is {in_words(targets['target_high'])} for urgent complaints and "
+             f"{in_words(targets['target_normal'])} for others. Replies appear in the chat.")
+with st.expander("How do I read a reply later?"):
+    st.write("Open the chat, choose **Check my complaint**, and enter your complaint number and tracking code. "
+             "We can't show the tracking code again, so please save it.")
+with st.expander("What should I not share?"):
+    st.write("Never send full card numbers, PINs, security codes or passwords. We don't need them, and the chat "
+             "hides the common formats before anything is saved.")
 
-
-@st.fragment(run_every="5s" if chat["step"] == "open" else None)
-def conversation():
-    """The messages. While a complaint is open it looks for staff replies by itself."""
-    chatbot.staff_news(chat)
-    with st.container(height=470, key="chat_box"):
-        for who, text in chat["messages"]:
-            draw_message(who, text)
-
-
-def press(label):
-    st.session_state["chat_pressed"] = label
-
-
-_, middle, _ = st.columns([1, 3, 1])
-with middle:
-    ui.title("Customer support", "Tell us about your problem, or check a complaint you already made.")
-    typed = st.session_state.pop("chat_pressed", None)
-    messages = st.container()
-    buttons = st.container(horizontal=True)
-    typed = st.chat_input("Type your message", key="chat_text", max_chars=4000, submit_mode="disable") or typed
-    if typed:
-        with st.spinner("One moment..."):
-            chatbot.staff_news(chat)   # keep the messages in the right order
-            chatbot.answer(chat, typed, get_router(), get_ml())
-        st.rerun()   # the options and the automatic refresh depend on the new step
-    with messages:
-        conversation()
-    with buttons:
-        for label in chat["options"]:
-            st.button(label, key=f"chat_{label}", on_click=press, args=(label,))
-    st.caption("This assistant is an automated helper that follows fixed rules. Close this page and the "
-               "conversation is gone, but your complaint stays saved.")
-
-# Load both models while the customer is still typing, so the first answer is quick.
-get_router()
-get_ml()
+chat_widget()

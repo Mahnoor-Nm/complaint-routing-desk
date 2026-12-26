@@ -43,8 +43,8 @@ st.logo("static/logo.svg", size="large")
 
 
 def support_page():
-    """The customer chat. It is the only page that works without signing in."""
-    return st.Page("app_pages/support.py", title="Customer chat", icon=":material/forum:", url_path="support")
+    """The customer page with the chat. It is the only page that works without signing in."""
+    return st.Page("app_pages/support.py", title="Customer support", icon=":material/forum:", url_path="support")
 
 
 def pages_for(user):
@@ -55,7 +55,6 @@ def pages_for(user):
             st.Page("app_pages/inbox.py", title="Complaint inbox", icon=":material/inbox:"),
             st.Page("app_pages/review.py", title="Review queue", icon=":material/rate_review:"),
             st.Page("app_pages/urgent.py", title="Urgent cases", icon=":material/priority_high:"),
-            support_page(),
         ],
         "Insight": [
             st.Page("app_pages/analytics.py", title="Analytics", icon=":material/bar_chart:"),

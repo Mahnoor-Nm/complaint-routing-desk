@@ -65,6 +65,25 @@ def test_missing_details_are_asked_once_each(db):
     assert "This is about my mortgage." in text and "It happened this week." in text
 
 
+def test_a_topic_chosen_on_the_page_is_not_asked_again(db):
+    chat = chatbot.start()
+    chatbot.choose_topic(chat, "Mortgage")
+    talk(db, "They refuse to answer me and nobody helps.", chat=chat)
+    assert chat["step"] == "when" and "This is about my mortgage." in chat["parts"]
+    chatbot.choose_topic(chat, chatbot.CHECK)
+    assert chat["step"] == "number"
+
+
+def test_text_in_the_chat_window_is_escaped():
+    from chat_widget import bubble
+    assert "<img" not in bubble("user", "<img src=x> **a**") and "<b>" not in bubble("user", "**a**")
+    assert "<img" not in bubble("staff", "<img src=x>") and "<b>RIQ-1</b>" in bubble("assistant", "**RIQ-1**")
+
+
+def test_targets_are_told_in_plain_words():
+    assert [chatbot.in_words(m) for m in (30, 60, 1440, 90)] == ["30 minutes", "1 hour", "24 hours", "1 h 30 min"]
+
+
 def test_not_sure_goes_to_a_person(db):
     chat = talk(db, "I am very unhappy with the service I received", "I'm not sure", "Skip", "Skip", "Send it")
     row = cases.load_cases(db).iloc[0]
@@ -165,6 +184,7 @@ def test_new_complaints_are_limited_per_hour(db, monkeypatch):
 def test_the_page_works_without_signing_in_and_shows_no_staff_page():
     accounts.create_user("admin", "Test Admin", PASSWORD, "admin", first=True)
     app = go(open_app(), "support")
+    app.button(key="help_report").click().run()
     app.chat_input(key="chat_text").set_value(CLEAR).run()
     app.button(key="chat_Send it").click().run()
     assert not app.exception
@@ -180,6 +200,7 @@ def test_the_page_works_without_signing_in_and_shows_no_staff_page():
 def test_staff_answer_a_customer_from_the_inbox():
     accounts.create_user("admin", "Test Admin", PASSWORD, "admin", first=True)
     customer = go(open_app(), "support")
+    customer.button(key="chat_start").click().run()
     customer.chat_input(key="chat_text").set_value(CLEAR).run()
     customer.button(key="chat_Send it").click().run()
     app = sign_in("admin")
@@ -190,6 +211,12 @@ def test_staff_answer_a_customer_from_the_inbox():
     assert not app.exception and app.success
     customer.run()
     assert customer.session_state["chat"]["messages"][-1] == ("staff", "We are looking into it.")
+    customer.button(key="chat_close").click().run()
+    chats.staff_reply(1, "It is solved.", "admin")
+    customer.run()
+    assert customer.button(key="chat_start").label == "1 new reply"
+    customer.button(key="chat_start").click().run()
+    assert customer.session_state["chat"]["messages"][-1] == ("staff", "It is solved.")
     analyze(app, "My student loan servicer has not applied my last two student loan payments.")
     app.session_state["open_case"] = 2
     go(app, "inbox")

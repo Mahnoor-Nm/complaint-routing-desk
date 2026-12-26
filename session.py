@@ -48,7 +48,7 @@ def sign_in_page():
                         st.error(str(error), icon=":material/error:")
                     else:
                         st.rerun()
-            st.page_link("app_pages/support.py", label="Are you a customer? Chat with support",
+            st.page_link("app_pages/support.py", label="Are you a customer? Get help here",
                          icon=":material/forum:")
             return
 
@@ -74,6 +74,8 @@ def sign_in_page():
 def sidebar(user):
     with st.sidebar.container(border=True):
         st.markdown(f":material/account_circle: **{ui.literal(user['name'])}**  \n{ROLES[user['role']]}")
+        # A new tab is not signed in, so it shows exactly what a customer sees.
+        st.link_button("Open customer page", "/support", icon=":material/open_in_new:", width="stretch")
         if st.button("Sign out", icon=":material/logout:", width="stretch", key="sign_out"):
             log_sign_out(user["username"])
             st.session_state.clear()

@@ -329,7 +329,7 @@ The menu is on the left. Integrations and Audit log are only for admins:
 | Analyze complaint | Enter a complaint (or pick an example) to get a routing slip: the category, confidence, the deciding words highlighted in the text, keyword weights, urgency and the ML second opinion |
 | Review queue | Confirm or correct uncertain complaints; urgent ones are listed first |
 | Complaint inbox | Search by ticket ID or words; filter by status, department, agent, priority, overdue or possible duplicates. Open a complaint to start, resolve or close it, assign it, change its priority, add notes, mark it as a duplicate and see its history |
-| Customer chat | The page for customers (`/support`). It works without signing in, see below |
+| Customer page | What customers see (`/support`): topics, common questions and the chat window. **Open customer page** in the menu opens it in a new tab. It works without signing in, see below |
 | Urgent cases | Open high-priority and overdue complaints, most urgent first |
 | Analytics | Trends, departments, agents, response targets, PDF and CSV reports |
 | Integrations | Zendesk connection test, tickets with both IDs, delivery status with retry, log of all or only failed requests |
@@ -356,6 +356,8 @@ The menu is on the left. Integrations and Audit log are only for admins:
 ### Customer chat
 
 Customers open http://localhost:8501/support, or the link under the sign-in form.
+The **Chat with us** button at the bottom right opens the chat window over the page. While the window is
+closed, the button shows how many new replies there are.
 
 1. The customer describes the problem. If the router is not confident enough, the assistant asks
    which product it is about. If the text does not say, it asks when it happened and what the
@@ -387,7 +389,7 @@ tickets with the tag `customer_chat`, but the later chat messages stay in Resolv
 
 ## Run the tests and evaluations
 
-The 150 automated tests:
+The 153 automated tests:
 
 ```powershell
 venv\Scripts\python.exe -m pytest -v
@@ -437,7 +439,7 @@ so no account is needed).
 | File | Purpose |
 |---|---|
 | `app.py`, `app_pages/`, `ui_shared.py` | Streamlit app (entry point, pages, shared helpers) |
-| `chatbot.py`, `chats.py` | Customer chat: the assistant's rules, and its storage |
+| `chatbot.py`, `chat_widget.py`, `chats.py` | Customer chat: the assistant's rules, the chat window, and the storage |
 | `ui_design.py`, `static/` | Look of the app: drawing helpers, styles and logo |
 | `router.py`, `text_processing.py`, `models/router_*.json` | Keyword router v2 and its dictionaries |
 | `build_router.py` | Learns the dictionaries and thresholds (development data only) |

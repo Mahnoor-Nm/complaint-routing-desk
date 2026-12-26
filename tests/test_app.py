@@ -12,7 +12,7 @@ from database import DATABASE_PATH, initialize_database
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 PASSWORD = "test-password-1"
-PAGES = ["dashboard", "analyze", "inbox", "review", "urgent", "analytics", "about", "support", "integrations", "audit", "settings"]
+PAGES = ["dashboard", "analyze", "inbox", "review", "urgent", "analytics", "about", "integrations", "audit", "settings"]
 
 
 @pytest.fixture(autouse=True)

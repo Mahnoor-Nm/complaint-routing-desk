@@ -31,7 +31,7 @@ dataset files: `evaluation_30.csv`, `urgency_test_cases.csv`,
 | Task | ZIP only | Also needs the CSV |
 |---|---|---|
 | Run and demo the app | Yes | |
-| Run the 150 tests and the urgency evaluation | Yes | |
+| Run the 153 tests and the urgency evaluation | Yes | |
 | Reproduce the final evaluation (`evaluate_final.py`) | | Yes |
 | Retrain (`build_router.py`, `build_ml.py`) | | Yes |
 
@@ -54,7 +54,7 @@ venv\Scripts\python.exe -m pytest -v
 venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-All 150 tests should pass, and the app opens at http://localhost:8501. On the first start it
+All 153 tests should pass, and the app opens at http://localhost:8501. On the first start it
 asks you to create the admin account. Press
 Ctrl+C in PowerShell to stop it. If Windows blocks a file the first time, run
 the command again.
@@ -93,7 +93,7 @@ Sign in first. The pages are in the menu on the left.
    **Complaint inbox:** open it there, assign it, press **Start work**, add a note, then **Resolve**.
 5. **Integrations** (optional): shows the Zendesk connection, tickets and activity log. To
    connect an account, follow `ZENDESK_SETUP.md`. Never show `secrets.toml` in the video.
-6. **Customer chat:** open http://localhost:8501/support in a second browser window and report a sample
+6. **Customer chat:** choose **Open customer page** in the menu, press **Chat with us** and report a sample
    problem. Reply to it from the **Complaint inbox**, and the reply appears in the chat within a few seconds.
 7. **Dashboard:** one tray per department, the trend and the live activity.
    **Analytics:** download the PDF report. Stop and restart the app: everything is still there.

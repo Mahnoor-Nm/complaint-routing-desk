@@ -7,7 +7,7 @@ The handover package is two files:
 
 | File | Size | Contents |
 |---|---|---|
-| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 96 files in one `Complaint_Routing_Desk` folder |
+| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 97 files in one `Complaint_Routing_Desk` folder |
 | `cleaned_complaints.csv` | 257 MB | Cleaned dataset, supplied separately. Copy it into `dataset/` to retrain or to run `evaluate_final.py` |
 
 SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
@@ -15,14 +15,14 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 
 ## Complete list of files in the ZIP
 
-### App and router (40 files)
+### App and router (41 files)
 
 | File | Size | Purpose |
 |---|---|---|
 | `app.py` | 2 KB | App entry point |
 | `ui_shared.py` | 10 KB | Shared app helpers; loads the models once |
 | `ui_design.py` | 7 KB | Drawing helpers for the look of the app |
-| `static/theme.css` | 8 KB | Styles |
+| `static/theme.css` | 10 KB | Styles |
 | `static/logo.svg` | 1 KB | Logo |
 | `static/archivo.woff2` | 90 KB | Archivo font |
 | `static/archivo-LICENSE.txt` | 5 KB | License of the Archivo font (SIL Open Font License 1.1) |
@@ -36,8 +36,9 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `app_pages/settings.py` | 8 KB | Settings page |
 | `app_pages/integrations.py` | 8 KB | Integrations page (Zendesk) |
 | `app_pages/about.py` | 4 KB | How it works page |
-| `app_pages/support.py` | 2 KB | Customer chat page |
-| `chatbot.py` | 12 KB | Customer chat assistant (fixed rules) |
+| `app_pages/support.py` | 2 KB | Customer page with topics, questions and the chat |
+| `chat_widget.py` | 3 KB | The chat window and its button |
+| `chatbot.py` | 14 KB | Customer chat assistant (fixed rules) |
 | `chats.py` | 6 KB | Customer chat storage, tracking codes and replies |
 | `router.py` | 5 KB | Keyword router version 2 (the assessed method) |
 | `text_processing.py` | 2 KB | Text cleaning and phrase extraction |
@@ -114,7 +115,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `tests/test_urgency_v3.py` | 3 KB | Automated tests for urgency version 3 |
 | `tests/test_cases.py` | 10 KB | Automated tests for case work, accounts, masking, reports and backups |
 | `tests/test_app.py` | 5 KB | Automated tests of the pages |
-| `tests/test_chat.py` | 8 KB | Automated tests for the customer chat |
+| `tests/test_chat.py` | 9 KB | Automated tests for the customer chat |
 | `tests/conftest.py` | 1 KB | Keeps the tests away from the real database |
 
 ### Saved results (19 files)

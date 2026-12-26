@@ -78,5 +78,19 @@
 
 /* Customer chat */
 .note.cust{border-left-color:var(--wait)}
-.quote{border-left:3px solid var(--lilac);padding:2px 0 2px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:1200px){.band{grid-template-columns:minmax(0,1fr)}}
+
+/* Customer page, with the chat window at the bottom right */
+.st-key-help_top{background:var(--plum);border-radius:6px;padding:36px}.st-key-help_top .d p{color:#d9ccff;max-width:60ch;padding-top:10px}
+.st-key-help_topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr))}.st-key-help_topics>div{width:100%!important}
+.st-key-chat_launcher,.st-key-chat_new{position:fixed;right:28px;bottom:28px;width:auto;z-index:1000}
+:is(.st-key-chat_launcher,.st-key-chat_new) button{border-radius:28px;min-height:56px;padding:0 24px;box-shadow:0 8px 24px #000a}
+.st-key-chat_new button,.st-key-chat_new button:hover{background:var(--urgent);border-color:var(--urgent);color:#1d1a24}
+.st-key-chat_panel{position:fixed;right:28px;bottom:28px;width:400px;max-height:calc(100vh - 90px);overflow-y:auto;z-index:1000;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px #000c;padding-bottom:14px}
+.st-key-chat_head{background:var(--plum);padding:12px 10px 12px 18px;flex-wrap:nowrap}.st-key-chat_head p{font-size:14px;color:#d9ccff}
+.st-key-chat_messages{padding:4px 16px}.st-key-chat_options{padding:0 16px;gap:8px;max-height:140px;overflow-y:auto}.st-key-chat_options button{min-height:36px;border-radius:18px;border-color:var(--lilac)}
+.st-key-chat_panel [data-testid=stChatInput]{margin:0 16px;width:auto}
+.msg{width:fit-content;max-width:86%;margin:0 0 10px;padding:10px 14px;border-radius:14px 14px 14px 4px;background:#34313b;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{margin-left:auto;background:var(--plum);border-radius:14px 14px 4px 14px}.msg.staff{background:#1f4a3d}.msg small{display:block;font-size:13px;font-weight:650;color:#a9e3cd}
+.msg.quote{background:none;border:1px solid var(--lilac)}
+@media(max-width:760px){.st-key-chat_panel{right:0;bottom:0;width:100%;max-height:calc(100dvh - 60px);border-radius:14px 14px 0 0}.st-key-help_top{padding:24px 20px}.block-container{padding-bottom:6rem}}

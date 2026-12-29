@@ -58,3 +58,27 @@ def test_long_text_is_fast():
     started = time.perf_counter()
     detect_urgency("someone took - my, money -- from (the) bank's $$$ account ' - " * 300)
     assert time.perf_counter() - started < 5
+
+
+@pytest.mark.parametrize("text", [
+    "A customer's identity documents are being used without permission.",
+    "I just lost my credit card.",
+    "My mother's account was accessed from another country.",
+    "He says he will publish my photos unless I pay him.",
+    "My transfer is stuck.",
+    "Someone else is receiving their OTPs.",
+    "A legal claim has a deadline approaching.",
+    "I received an unauthorised transaction alert.",
+])
+def test_situations_added_on_29_december(text):
+    assert detect_urgency(text)[0] == "High"
+
+
+@pytest.mark.parametrize("text", [
+    "I did not lose my card.", "Her card was not stolen.", "My account is not locked.",
+    "The deadline is not close.", "I was not blackmailed.", "Nobody knows my PIN.",
+    "The bank lost my application form.", "I want to change my password.",
+    "Please set up a fraud alert.",
+])
+def test_ordinary_and_negated_forms_of_them_stay_normal(text):
+    assert detect_urgency(text)[0] == "Normal"

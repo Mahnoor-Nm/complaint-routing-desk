@@ -1,0 +1,150 @@
+text,expected,source
+i just lost my credit card and i wnat to cancel it,High,app
+my amount is stucked. banking. This is about a money transfer. It happened today.,High,app
+A customer's identity documents are being used without permission.,High,app
+A customer is unable to access their account after suspicious password changes.,High,app
+"A telecom customer's SIM has stopped working, and someone else is receiving their OTPs.",High,app
+"A customer has paid for an essential product, but the seller is threatening to misuse their personal information.",High,app
+A customer's insurance/legal claim has a deadline approaching.,High,app
+A customer notices unauthorized withdrawals from their bank account.,High,app
+Someone has stolen a customer's phone and is accessing their banking applications.,High,app
+A patient's urgent medical appointment has been cancelled due to an administrative error.,High,app
+"My account is working normally, but I received an unauthorised transaction alert.",High,app
+"I did not lose my card, but someone accessed my bank account.",High,app
+A customer wants information about bank account maintenance fees.,Normal,app
+Someone wants to change their registered email address.,Normal,app
+A customer is asking when a promotional offer will become available.,Normal,app
+A customer wants a copy of an old invoice.,Normal,app
+Someone wants to know about a telecom package.,Normal,app
+A customer wants to update their delivery instructions.,Normal,app
+A patient wants to reschedule a routine checkup.,Normal,app
+"My SIM is active, but I cannot receive OTP messages.",Normal,app
+I am not asking for a refund; I just want my damaged product replaced.,Normal,app
+"My internet works, but I am being charged for a service I never purchased.",Normal,app
+I dropped my wallet with all my bank cards in a taxi an hour ago.,High,claude
+My debit card is missing and I have not blocked it yet.,High,claude
+Her savings vanished from the account overnight.,High,claude
+The password of my online banking was changed and it was not me.,High,claude
+I am getting one-time codes that I never requested.,High,claude
+A caller pretending to be the bank made me share my PIN and now my balance is zero.,High,claude
+He says he will publish my private photos unless I pay him.,High,claude
+I am being blackmailed with my bank statements.,High,claude
+The appeal must be filed before Friday and nobody at the bank answers.,High,claude
+Only two days are left to respond to the court letter.,High,claude
+Our house will be auctioned next week because of a mistake by the lender.,High,claude
+His car was towed by the finance company even though he paid.,High,claude
+My mother cannot log in to her account and there are transfers she does not recognise.,High,claude
+The cash machine kept my card and somebody took out money afterwards.,High,claude
+I sent my rent money to the wrong account and the bank will not reverse it.,High,claude
+There are purchases on my statement that I did not make.,High,claude
+A loan I never applied for has appeared under my name.,High,claude
+My account has been blocked and I have no money for food.,High,claude
+Their electricity will be cut off tomorrow because the bank did not send the payment.,High,claude
+My personal details were leaked and strangers are opening accounts with them.,High,claude
+The collector said he will come to my house and hurt me.,High,claude
+A fraudster convinced my father to transfer his pension.,High,claude
+Someone logged into my email and reset my bank password.,High,claude
+I clicked on a fake bank link and entered my card details.,High,claude
+The landlord wants us out of the flat by tomorrow.,High,claude
+My wages have not reached my account and I cannot pay for my insulin.,High,claude
+My passport and cheque book were taken from my bag.,High,claude
+"Please help, a man is withdrawing cash with my card right now.",High,claude
+My card has not been lost. I only want a new design.,Normal,claude
+I did not lose my wallet.,Normal,claude
+The bank lost my application form and asked me to fill it in again.,Normal,claude
+Nobody has threatened me.,Normal,claude
+How do I report a lost card if it happens one day?,Normal,claude
+There is no deadline for this request.,Normal,claude
+I was able to log in to my account and everything looks fine.,Normal,claude
+My payment is due next month and I would like to change the date.,Normal,claude
+The mobile app is slow when I open my account.,Normal,claude
+I want to change my password because it is hard to remember.,Normal,claude
+I lost my patience with the call centre.,Normal,claude
+The staff did not explain the new fee to me.,Normal,claude
+The offer ends tomorrow and I want to know the conditions.,Normal,claude
+My loan was approved without any problem.,Normal,claude
+I found my card and do not need a replacement.,Normal,claude
+The interest rate on my mortgage is higher than I was told.,Normal,claude
+I would like to give my brother access to my account.,Normal,claude
+My statement shows the wrong branch address.,Normal,claude
+I want to transfer money to my sister and need the form.,Normal,claude
+The bank sent my new card to my office instead of my home.,Normal,claude
+I was charged a late fee although I paid on time.,Normal,claude
+Please send me the documents for my car loan.,Normal,claude
+My credit score did not change after I paid the loan.,Normal,claude
+The branch was closed when I arrived.,Normal,claude
+Can you tell me how to block a card when I travel?,Normal,claude
+The transactions on my statement are printed in the wrong order.,Normal,claude
+My account was never hacked. I only forgot my username.,Normal,claude
+We are not in danger of losing the house.,Normal,claude
+The company promised a gift card and I have not received it.,Normal,claude
+Your advertisement about identity theft was confusing.,Normal,claude
+I closed my account last year and want a letter that confirms it.,Normal,claude
+Somebody emptied her pension account while she was in hospital.,High,claude
+My online wallet shows payments to a shop I have never visited.,High,claude
+The bank froze my salary account and my children have nothing to eat.,High,claude
+A thief grabbed my handbag and my bank card was inside.,High,claude
+My landlord changed the locks and I am sleeping in my car.,High,claude
+The bailiffs are coming on Monday to take our furniture.,High,claude
+I must answer the court by Thursday but the bank refuses to give me the papers.,High,claude
+An ex-colleague knows my PIN and I see withdrawals every night.,High,claude
+My father received a call from a fake police officer and paid him everything he had.,High,claude
+Our mortgage lender plans to repossess the house on the first of the month.,High,claude
+Two loans were opened with my social security number.,High,claude
+My phone lost its signal and minutes later my account was empty.,High,claude
+The dealer refuses to give back my car and I need it for dialysis.,High,claude
+There is smoke coming from the meter the electricity company installed.,High,claude
+My ATM card got swallowed and the machine showed a strange message.,High,claude
+He took my cheque book and signed cheques in my name.,High,claude
+The customer's wallet was left in a bus and the cards are still active.,High,claude
+Her account was accessed from another country an hour ago.,High,claude
+The refund for my cancelled order has still not come after two weeks.,Normal,claude
+I did not receive a copy of my contract and I would like one.,Normal,claude
+My name is spelled wrong on the card.,Normal,claude
+The bank asked for my passport again although I already sent it.,Normal,claude
+I waited forty minutes on the phone.,Normal,claude
+I would like to know why my application was rejected.,Normal,claude
+No money was taken from my account and the card works.,Normal,claude
+The app shows my balance with a delay of one day.,Normal,claude
+I moved to another city and want to change my branch.,Normal,claude
+The cash machine near my home is often out of order.,Normal,claude
+I was not hacked and I do not need a new card.,Normal,claude
+The bank changed its opening hours without telling customers.,Normal,claude
+I paid off my car and want the title sent to me.,Normal,claude
+A man at the branch was helpful but the form was wrong.,Normal,claude
+My lender transferred my loan to a new company.,Normal,claude
+I received someone else's letter by mistake.,Normal,claude
+The agent told me to send the form to the wrong department.,Normal,claude
+I want to close my late mother's account and need the list of documents.,Normal,claude
+My business account shows five transfers to a country I have never dealt with.,High,claude
+A colleague photographed my card and now there are online orders on it.,High,claude
+The power company says it will disconnect us tonight although I paid.,High,claude
+My tenant forged my signature to get a loan on the house.,High,claude
+The bank gave my new card and PIN to another person at the counter.,High,claude
+My wife's handbag was grabbed at the station with all her cards.,High,claude
+I have been locked out of my savings since the update and my rent is due tomorrow.,High,claude
+Somebody rang me saying they were from the bank and I read them the code.,High,claude
+The hearing about my home is on Monday and my lender still has not sent the file.,High,claude
+They are going to tow my truck in the morning over a loan I already paid.,High,claude
+An app I installed is sending my contacts messages asking for money.,High,claude
+My salary was sent to a stranger and I cannot buy milk for my baby.,High,claude
+The heating has been off for three days and my grandmother is ill.,High,claude
+A person at the shop swiped my card twice and copied the number.,High,claude
+My identity card was used to register a company I know nothing about.,High,claude
+The visa payment expires today and the bank blocks every attempt.,High,claude
+I have waited two weeks for a new cheque book.,Normal,claude
+My card arrived with a small scratch.,Normal,claude
+I was not told that the branch had moved.,Normal,claude
+Could you explain how the interest is calculated?,Normal,claude
+I would like to increase the limit of my card next year.,Normal,claude
+My husband wants to open a second savings account.,Normal,claude
+The bank took ten days to answer my letter.,Normal,claude
+Nobody stole anything. I only need a new PIN.,Normal,claude
+I have never missed a payment and would like a better rate.,Normal,claude
+The letter had the wrong logo on it.,Normal,claude
+I want to sell my car and need to know the loan balance.,Normal,claude
+The insurance brochure is hard to understand.,Normal,claude
+My phone number has changed and I want to update it.,Normal,claude
+The staff member was polite but could not answer my question.,Normal,claude
+I left my umbrella at the branch.,Normal,claude
+The account manager took my address and promised to call.,Normal,claude

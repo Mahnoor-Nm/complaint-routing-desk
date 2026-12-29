@@ -7,7 +7,7 @@ The handover package is two files:
 
 | File | Size | Contents |
 |---|---|---|
-| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 97 files in one `Complaint_Routing_Desk` folder |
+| `Complaint_Routing_Desk_Final.zip` | about 49 MB | The complete runnable project: 98 files in one `Complaint_Routing_Desk` folder |
 | `cleaned_complaints.csv` | 257 MB | Cleaned dataset, supplied separately. Copy it into `dataset/` to retrain or to run `evaluate_final.py` |
 
 SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
@@ -42,7 +42,7 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `chats.py` | 6 KB | Customer chat storage, tracking codes and replies |
 | `router.py` | 5 KB | Keyword router version 2 (the assessed method) |
 | `text_processing.py` | 2 KB | Text cleaning and phrase extraction |
-| `urgency.py` | 12 KB | Urgency detection with negation, version 3 |
+| `urgency.py` | 24 KB | Urgency detection with negation, version 3 |
 | `urgency_v2.py` | 4 KB | Urgency detection version 2, for comparison |
 | `cases.py` | 11 KB | Status, assignment, notes, response targets, audit log |
 | `case_view.py` | 8 KB | The case screen in the inbox |
@@ -70,12 +70,13 @@ SHA-256 of `cleaned_complaints.csv`, to check the copy arrived intact:
 | `models/router_18.json` | 1.3 MB | Final evaluation: router, 18 categories |
 | `models/ml_18.joblib` | 30.3 MB | Final evaluation: vectorizer and classifier, 18 categories |
 
-### Dataset (5 files)
+### Dataset (6 files)
 
 | File | Size | Purpose |
 |---|---|---|
 | `dataset/evaluation_30.csv` | 598 KB | 519 held-out test complaints |
 | `dataset/urgency_test_cases.csv` | 2 KB | 30 urgency test cases (set 1) |
+| `dataset/urgency_development_cases.csv` | 11 KB | 149 sentences used to improve urgency version 3 |
 | `dataset/urgency_test_cases_2.csv` | 2 KB | 30 urgency test cases (set 2) |
 | `dataset/urgency_test_cases_final.csv` | 3 KB | 30 urgency test cases labelled by the team (set 3) |
 | `dataset/dev_split.csv` | 3.1 MB | Training/validation split |

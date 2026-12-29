@@ -151,7 +151,7 @@ threshold tables are in `results/final_evaluation_output.txt`. Validation logs:
 
 ### Urgency detection (tested separately)
 
-**Read this first.** The app now uses **version 3** (25 December 2026). It has **no fair
+**Read this first.** The app now uses **version 3** (25 December 2026, last changed on 29 December 2026 and frozen since). It has **no fair
 test score yet**: all three sets of 30 cases had been seen before it was written. The last
 fair score belongs to version 2 (F1 23.5%, below). Version 3 needs 30 new cases, written by
 the team without looking at its output.
@@ -167,6 +167,15 @@ version 3 is on new complaints. To test it, save the new cases as
 `dataset/urgency_test_cases_v3.csv` (columns `text` and `expected`), run
 `evaluate_urgency.py` once, and report the result as it is.
 
+**Change on 29 December.** The team saw urgent complaints marked Normal in the app. The
+detector knew too few situations and mostly expected "my" or "our", so it missed "a
+customer's identity documents are being used without permission". It now also covers other
+people's accounts, lost cards and documents, blackmail, one-time codes, stuck money, blocked
+accounts and approaching deadlines. The work used `dataset/urgency_development_cases.csv`:
+149 sentences, 22 typed into the app and 127 written by Claude, which also set the labels.
+It finds 70 of the 74 High ones (11 before) and raises no false alarm on the 75 Normal ones.
+**This is development data, not a test score.**
+
 **How version 3 works** (`urgency.py`):
 
 - It keeps the phrase list of version 2 and adds **situations**: patterns for the same event
@@ -178,7 +187,7 @@ version 3 is on new complaints. To test it, save the new cases as
 - It uses no machine learning. The app names the phrase or situation behind every High.
 
 On a random sample of 6,000 real complaints from the training data, version 2 marks 23.3% as
-High and version 3 marks 25.9%. These complaints have no urgency labels, so this shows how
+High and version 3 marks 27.2%. These complaints have no urgency labels, so this shows how
 often it fires, not how accurate it is. The sample was also used to remove false alarms.
 
 #### Version 2 (23 December 2026, `urgency_v2.py`)
@@ -391,7 +400,7 @@ tickets with the tag `customer_chat`, but the later chat messages stay in Resolv
 
 ## Run the tests and evaluations
 
-The 158 automated tests:
+The 175 automated tests:
 
 ```powershell
 venv\Scripts\python.exe -m pytest -v
@@ -457,6 +466,7 @@ so no account is needed).
 | `clean_dataset.py`, `prepare_evaluation_set.py` | Data cleaning and the held-out set |
 | `evaluate_final.py`, `evaluate_urgency.py` | Final evaluations |
 | `dataset/urgency_test_cases.csv`, `dataset/urgency_test_cases_2.csv`, `dataset/urgency_test_cases_final.csv` | Urgency test cases: sets 1 and 2, and set 3 (the final set of version 2) |
+| `dataset/urgency_development_cases.csv` | Sentences used to improve urgency version 3. Development data only |
 | `router_v1.py`, `category_keywords.py` | Version 1 router (hand-written lists), used for comparison and tests |
 | `experiments/` | Validation-only experiments |
 | `tests/` | Automated tests |
@@ -485,7 +495,9 @@ debugging, testing and documentation of this project.
   case work, response targets, sign-in and roles, audit log, analytics, reports, duplicate
   detection, masking, backups and their tests. The feature list came from a review that
   the team supplied. On 26 December 2026 it wrote the customer chat and its tests, at the
-  request of the team.
+  request of the team. On 29 December 2026 it added more situations to urgency detector
+  version 3, after the team reported urgent complaints marked Normal, and wrote 127 of the
+  149 development sentences used for that work.
 
 The team made the key project decisions, including retaining the weighted keyword
 router as the main routing method, presenting the ML model only as a second opinion,

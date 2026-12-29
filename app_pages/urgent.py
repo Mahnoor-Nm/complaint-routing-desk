@@ -40,5 +40,4 @@ for row in cases.to_dict("records"):
                 f'<p>{escape(shorten(row["complaint"], 220, placeholder="..."))}</p>'
                 f'<p class="mute">{escape(department(row))}. {row["case_status"]}. {escape(agent)}.</p>')
         if st.button("Open", key=f"open_{row['id']}", icon=":material/arrow_forward:"):
-            st.session_state["open_case"] = row["id"]
-            st.switch_page("app_pages/inbox.py")
+            st.switch_page("app_pages/inbox.py", query_params={"case": row["id"]})

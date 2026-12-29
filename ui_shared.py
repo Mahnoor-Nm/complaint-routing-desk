@@ -139,6 +139,15 @@ def explain(status, confidence, second=None):
     return ""
 
 
+def slip_status(row):
+    """The word on a saved slip: what is true now, not only what the router said at first."""
+    if row["review_status"] in ("confirmed", "corrected"):
+        return "decided"
+    if row["status"] != "assigned" and pd.notna(row["duplicate_of"]):
+        return "duplicate"
+    return row["status"]
+
+
 def saved_slip(row, note=""):
     """The routing slip of a saved complaint (a row of history())."""
     category = first_category(row["category"])
@@ -157,8 +166,15 @@ def saved_slip(row, note=""):
         parts.append(f"{REVIEW_LABELS[row['review_status']]}: {short(row['final_category'])}.")
     if row["priority"] != row["urgency"]:
         parts.append(f"Staff changed the priority to {row['priority']}.")
+    status = slip_status(row)
+    if status == "decided":   # the heading is the person's decision, the figures are the router's
+        heading = short(row["final_category"])
+        if row["review_status"] == "corrected" and category:
+            parts.append(f"The router suggested {short(category)}.")
+    else:
+        heading = short(category) if category else "Unassigned"
     ui.slip(
-        row["id"], short(category) if category else "Unassigned", row["status"], confidence,
+        row["id"], heading, status, confidence,
         get_router().review_threshold, row["complaint"], [] if old_router else matches[evidence_for][:8],
         json.loads(row["urgency_matches"] or "[]"),
         alternatives=[] if old_router else [(short(c), share) for c, share in shares],

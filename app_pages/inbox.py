@@ -17,6 +17,20 @@ UNDECIDED = "Not decided yet"
 
 user = current_user()
 data = history()
+
+
+def back_to_list():
+    st.query_params.clear()
+
+
+# A case opened from another page (inbox?case=12) is shown alone, so it is in sight at once.
+wanted = st.query_params.get("case", "")
+alone = data[data["id"].astype(str) == wanted]
+if len(alone):
+    st.button("All complaints", icon=":material/arrow_back:", key="all_complaints", on_click=back_to_list)
+    show_case(alone.iloc[0], data, user)
+    ui.stop()
+
 ui.title("Complaint inbox", "Every complaint with its status, department and agent. Select a row to work on it.")
 if data.empty:
     st.info("No complaints yet. Analyze one first.", icon=":material/inbox:")

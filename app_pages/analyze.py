@@ -7,7 +7,7 @@ from duplicates import similar_pairs
 from privacy import mask
 from session import current_user
 from tickets import submit
-from ui_shared import complaint_ticket, explain, get_ml, get_router, history, short
+from ui_shared import complaint_ticket, explain, get_ml, get_router, history, saved_slip, short, slip_status
 from urgency import detect_urgency
 
 
@@ -81,10 +81,15 @@ with desk:
                     submit(row_id)   # creates the Zendesk ticket, if connected
 
 latest = st.session_state.get("latest")
+if latest:
+    everything = history()
+    saved = everything[everything["id"] == latest["id"]]
 with result_side:
     if not latest:
         ui.draw('<div class="slip"><div class="to">Routing slip</div><h2>Waiting for a complaint</h2>'
                 '<p class="mute">The category, confidence, deciding words and urgency will appear here.</p></div>')
+    elif len(saved) and slip_status(saved.iloc[0]) in ("decided", "duplicate"):
+        saved_slip(saved.iloc[0])   # a person has dealt with it since
     else:
         result, ml_result = latest["result"], latest["ml"]
         status, best = result["status"], result["best_guess"]
@@ -112,15 +117,14 @@ with result_side:
 if latest:
     if latest["masked"]:
         st.info("Sensitive details in the text were hidden before saving.", icon=":material/visibility_off:")
-    texts = {row["id"]: row["complaint"] for row in history().to_dict("records")}
+    texts = {row["id"]: row["complaint"] for row in everything.to_dict("records")}
     alike = similar_pairs(texts, only=latest["id"])[:3]
     if alike:
         st.warning(
             "It may be a duplicate of " + ", ".join(f"{ticket_code(other)} ({score:.0%} alike)" for _, other, score in alike)
             + ". Open it in the inbox to compare them and mark it as a duplicate.", icon=":material/content_copy:")
     if st.button("Open in the inbox", icon=":material/inbox:", key="open_latest"):
-        st.session_state["open_case"] = latest["id"]
-        st.switch_page("app_pages/inbox.py")
+        st.switch_page("app_pages/inbox.py", query_params={"case": latest["id"]})
     with st.expander("Scores behind the confidence"):
         st.dataframe(
             [{"Category": short(c), "Score": score, "Confidence": latest["result"]["confidences"][c]}

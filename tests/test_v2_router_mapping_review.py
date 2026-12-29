@@ -163,3 +163,24 @@ def test_old_database_is_upgraded_without_losing_rows(tmp_path):
     history = load_history(db)
     assert history["complaint"].tolist() == ["old row"]
     assert "final_category" in history.columns
+
+
+# ---------------- E-mail addresses (29 December 2026) ----------------
+
+@pytest.mark.parametrize("extra", [
+    " Email me at test@example.com", " Please contact me at john.smith@paypal.com",
+    " My email address is a@coinbase.com", " You can reach us by email at x@y.co.uk", " a@b.com",
+])
+def test_an_email_address_does_not_change_the_result(router, extra):
+    from privacy import mask
+    plain = router.route("My debit card was stolen.")
+    for text in ("My debit card was stolen." + extra, mask("My debit card was stolen." + extra)):
+        result = router.route(text)
+        assert (result["status"], result["category"]) == (plain["status"], plain["category"])
+        assert result["scores"] == plain["scores"]
+
+
+def test_email_as_a_subject_still_counts(router):
+    result = router.route("Coinbase.com sent an email that my account is locked.")
+    words = result["matched_keywords"]["Money transfer, virtual currency, or money service"]
+    assert "email" in words and "coinbase com" in words

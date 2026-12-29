@@ -25,6 +25,24 @@ MASK_PATTERN = re.compile(r"x{2,}|\{\$[\d,.]+\}|\d+")
 TOKEN_PATTERN = re.compile(r"[a-z][a-z']*[a-z]|[a-z]")
 
 
+# How to reach the customer says nothing about the department: "test@example.com" must
+# not count as the words "test", "example" and "com". The pattern also takes the request
+# around it ("Email me at ...", "My email address is ..."). A masked address (t...@example.com)
+# matches too. The words "email" and "com" still count everywhere else.
+ADDRESS = r"[^\s@,;:<>()\"]{0,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+"
+CONTACT_PATTERN = re.compile(
+    r"(?:\b(?:please |kindly |you can |you may )*(?:e-?mail|contact|reach|write|reply|respond|message|get back)"
+    r"(?: to)? (?:me|us)(?: back)?(?: (?:at|on|via|by|through|using))?(?: (?:my |our |this )?e-?mail(?: address)?)?"
+    r"(?: at)?\s*:?\s*"
+    r"|\b(?:my|our) e-?mail(?: address| id)?(?: is)?\s*[:=-]?\s*"
+    r"|\be-?mail(?: address| id)?\s*[:=-]\s*)?" + ADDRESS, re.IGNORECASE)
+
+
+def without_contacts(text):
+    """The text without e-mail addresses and the request to write to them."""
+    return CONTACT_PATTERN.sub(" ", text) if isinstance(text, str) else text
+
+
 def tokenize(text):
     """Lowercase, remove masks/numbers and stopwords, return word tokens."""
     if not isinstance(text, str):

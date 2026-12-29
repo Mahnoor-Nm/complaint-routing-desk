@@ -13,6 +13,8 @@ import os
 
 import joblib
 
+from text_processing import without_contacts
+
 
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "ml_9.joblib")
 
@@ -31,7 +33,7 @@ class MLSecondOpinion:
     def predict(self, text):
         if not isinstance(text, str) or not text.strip():
             return None
-        probabilities = self.model.predict_proba(self.vectorizer.transform([text]))[0]
+        probabilities = self.model.predict_proba(self.vectorizer.transform([without_contacts(text)]))[0]
         ranked = sorted(zip(self.model.classes_, probabilities), key=lambda item: -item[1])
         category, confidence = ranked[0]
         return {

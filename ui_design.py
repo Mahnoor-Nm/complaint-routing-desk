@@ -24,6 +24,8 @@ STAMPS = {
     "tie": ("wait", "Tie"),
     "unassigned": ("none", "Unassigned"),
     "empty": ("none", "Empty"),
+    "decided": ("ok", "Decided"),          # by a person, after the router asked for one
+    "duplicate": ("none", "Duplicate"),
 }
 
 
@@ -149,7 +151,7 @@ def slip(number, heading, status, confidence, threshold, text, terms, urgent_phr
              f'<div class="to">{escape(code or f"Complaint #{number}")}</div><h2>{escape(heading)}</h2>']
     if confidence is not None:
         parts.append(
-            f'<b>{confidence:.0%} confident</b><div class="meter"><i style="width:{confidence:.1%}"></i>'
+            f'<b>{"The router was " if status == "decided" else ""}{confidence:.0%} confident</b><div class="meter"><i style="width:{confidence:.1%}"></i>'
             f'<u style="left:{threshold:.0%}"></u><em style="left:{threshold:.0%}">{threshold:.0%} needed to route</em></div>')
     if note:
         parts.append(f"<p>{escape(note)}</p>")

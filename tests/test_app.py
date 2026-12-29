@@ -45,6 +45,11 @@ def go(app, page):
     return app
 
 
+def shown(app):
+    """The HTML the page drew."""
+    return " ".join(str(part.proto.body) for part in app.get("html"))
+
+
 def analyze(app, text):
     go(app, "analyze")
     app.text_area(key="complaint_text").input(text)
@@ -138,3 +143,24 @@ def test_wrong_password_shows_nothing():
     app.text_input(key="login_password").input("wrong-password")
     app.button(key="login_button").click().run()
     assert app.error and "user" not in app.session_state
+
+
+def test_a_decided_complaint_is_shown_alone_and_no_longer_asks_for_review():
+    accounts.create_user("admin", "Test Admin", PASSWORD, "admin", first=True)
+    app = sign_in("admin")
+    analyze(app, "My debit card was stolen.")
+    assert "Needs review</span>" in shown(app)
+    go(app, "urgent")
+    assert app.button(key="open_1")
+    go(app, "review")
+    next(b for b in app.button if b.label == "Save decision").click().run()
+    go(app, "analyze")   # the page still remembers this complaint
+    assert "Decided</span>" in shown(app) and "Needs review</span>" not in shown(app)
+
+    app.query_params["case"] = "1"   # what the Open button on Urgent cases does
+    go(app, "inbox")
+    assert "Decided</span>" in shown(app)
+    assert not any(box.key == "inbox_search" for box in app.text_input)
+    app.button(key="all_complaints").click().run()
+    assert not app.exception
+    assert any(box.key == "inbox_search" for box in app.text_input)

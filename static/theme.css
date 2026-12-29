@@ -78,7 +78,13 @@
 
 /* Customer chat */
 .note.cust{border-left-color:var(--wait)}
-@media(max-width:1200px){.band{grid-template-columns:minmax(0,1fr)}}
+
+/* The banner and the activity list follow the room they have, not the window: the menu takes some of it */
+.d:has(>.band),.d:has(>.feed){container-type:inline-size}
+@container(max-width:1000px){.band{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container(max-width:640px){.band{padding:24px 20px}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:430px){.feed{grid-template-columns:52px minmax(0,1fr) auto}.feed .tag{white-space:normal}.feed .who{grid-column:2/-1}}
+@container(max-width:250px){.feed{grid-template-columns:52px minmax(0,1fr)}.feed b{grid-column:2}}
 
 /* Customer page, with the chat window at the bottom right */
 .st-key-help_top{background:var(--plum);border-radius:6px;padding:36px}.st-key-help_top .d p{color:#d9ccff;max-width:60ch;padding-top:10px}

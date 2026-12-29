@@ -8,7 +8,7 @@ dictionaries are learned from training complaints only by
 build_router.py, using our own counting code (no ML package).
 
 Routing a complaint:
-  1. Extract its words and two-word phrases (text_processing.py).
+  1. Leave out e-mail addresses, then extract its words and two-word phrases (text_processing.py).
   2. Each category's score = sum of the weights of its dictionary
      terms found in the complaint (each term counted once).
   3. Scores become a confidence with a softmax (temperature chosen on
@@ -30,7 +30,7 @@ import json
 import math
 import os
 
-from text_processing import extract_terms
+from text_processing import extract_terms, without_contacts
 
 
 MODEL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
@@ -62,7 +62,7 @@ class KeywordRouter:
         """Return ({category: score}, {category: [(term, weight), ...]})."""
         scores = {category: 0.0 for category in self.categories}
         matches = {category: [] for category in self.categories}
-        for term in extract_terms(text):
+        for term in extract_terms(without_contacts(text)):
             for category, weight in self.index.get(term, ()):
                 scores[category] += weight
                 matches[category].append((term, weight))

@@ -149,6 +149,12 @@ Per-category F1, confusion matrices (`results/final_confusion_*.csv`) and
 threshold tables are in `results/final_evaluation_output.txt`. Validation logs:
 `results/router_validation.txt`, `results/ml_validation.txt`.
 
+**E-mail addresses (29 December).** An address such as "Email me at test@example.com" used to
+count as the keywords "email" and "com" and could change the department. The router and the ML
+second opinion now leave out addresses and the request to write to them. The dictionaries were
+not trained again. Only one of the 519 held-out complaints contains such an address, and its
+result is the same with every model, so the scores above did not change.
+
 ### Urgency detection (tested separately)
 
 **Read this first.** The app now uses **version 3** (25 December 2026, last changed on 29 December 2026 and frozen since). It has **no fair
@@ -400,7 +406,7 @@ tickets with the tag `customer_chat`, but the later chat messages stay in Resolv
 
 ## Run the tests and evaluations
 
-The 175 automated tests:
+The 182 automated tests:
 
 ```powershell
 venv\Scripts\python.exe -m pytest -v
@@ -497,7 +503,8 @@ debugging, testing and documentation of this project.
   the team supplied. On 26 December 2026 it wrote the customer chat and its tests, at the
   request of the team. On 29 December 2026 it added more situations to urgency detector
   version 3, after the team reported urgent complaints marked Normal, and wrote 127 of the
-  149 development sentences used for that work.
+  149 development sentences used for that work. The same day it fixed five faults that the team
+  found while testing the app, and added tests for them.
 
 The team made the key project decisions, including retaining the weighted keyword
 router as the main routing method, presenting the ML model only as a second opinion,

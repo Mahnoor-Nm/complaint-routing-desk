@@ -31,7 +31,7 @@ dataset files: `evaluation_30.csv`, `urgency_test_cases.csv`,
 | Task | ZIP only | Also needs the CSV |
 |---|---|---|
 | Run and demo the app | Yes | |
-| Run the 175 tests and the urgency evaluation | Yes | |
+| Run the 182 tests and the urgency evaluation | Yes | |
 | Reproduce the final evaluation (`evaluate_final.py`) | | Yes |
 | Retrain (`build_router.py`, `build_ml.py`) | | Yes |
 
@@ -54,7 +54,7 @@ venv\Scripts\python.exe -m pytest -v
 venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-All 175 tests should pass, and the app opens at http://localhost:8501. On the first start it
+All 182 tests should pass, and the app opens at http://localhost:8501. On the first start it
 asks you to create the admin account. Press
 Ctrl+C in PowerShell to stop it. If Windows blocks a file the first time, run
 the command again.
@@ -167,7 +167,8 @@ debugging, testing and documentation of this project.
   the team supplied. On 26 December 2026 it wrote the customer chat and its tests, at the
   request of the team. On 29 December 2026 it added more situations to urgency detector
   version 3, after the team reported urgent complaints marked Normal, and wrote 127 of the
-  149 development sentences used for that work.
+  149 development sentences used for that work. The same day it fixed five faults that the team
+  found while testing the app, and added tests for them.
 
 The team made the key project decisions, including retaining the weighted keyword
 router as the main routing method, presenting the ML model only as a second opinion,

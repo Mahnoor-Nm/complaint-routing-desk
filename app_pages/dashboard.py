@@ -110,7 +110,7 @@ with right:
         names = user_names()
         ui.draw("<h2>Live activity</h2>" + ("".join(
             f'<div class="feed"><span class="mute">{when}</span><span class="tag {color}">{escape(event)}</span>'
-            f'<b>{ticket_code(number)}</b><span class="mute">{escape(names.get(who, who) if who else "")}</span></div>'
+            f'<b>{ticket_code(number)}</b><span class="mute who">{escape(names.get(who, who) if who else "")}</span></div>'
             for when, color, event, number, who in recent_activity(9)) or '<p class="mute">Nothing yet.</p>'))
 
     activity()

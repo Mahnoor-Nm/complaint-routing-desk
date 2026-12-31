@@ -526,4 +526,5 @@ CIC-401 NLP, Group 6
 
 ## Work Distribution
 
-<!-- To be completed by the team. -->
+- **Syeda Maham Ikram (23SP-101-CS):** Data cleaning, keyword router, routing evaluation and Analyze page.
+- **Mahnoor Nadeem (23SP-065-CS):** Urgency detection, urgency testing, review queue, customer chat and Zendesk.

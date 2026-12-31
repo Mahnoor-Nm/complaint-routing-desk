@@ -136,9 +136,9 @@ look at the 519 test complaints while tuning. Tune on the validation split only
 
 - [x] Add the Kaggle dataset URL, version and license to `README.md`
 - [x] Add team names, roll numbers and the AI-use disclosure to `README.md`
-- [ ] Fill in the Work Distribution section in `README.md` and in this file
+- [x] Fill in the Work Distribution section in `README.md` and in this file
 - [ ] Each person records a 4–6 minute demo of their own part
-- [ ] After filling in Work Distribution, make a new ZIP for submission. Leave out `venv/`, the cache
+- [x] After filling in Work Distribution, make a new ZIP for submission. Leave out `venv/`, the cache
       folders, `cleaned_complaints.csv`, `complaints.db` and **`.streamlit/secrets.toml`** (it holds
       the Zendesk secret).
 
@@ -181,4 +181,5 @@ If Zendesk is connected, it only receives the finished result.
 
 ## 8. Work Distribution
 
-<!-- To be completed by the team. -->
+- **Syeda Maham Ikram (23SP-101-CS):** Data cleaning, keyword router, routing evaluation and Analyze page.
+- **Mahnoor Nadeem (23SP-065-CS):** Urgency detection, urgency testing, review queue, customer chat and Zendesk.

@@ -222,7 +222,7 @@ How this set was made: the team supplied the 30 cases and their labels on 23 Dec
 before the labelled list was sent, so the detector's output on them was visible. The
 set was scored once, and the detector, cases and labels were not changed afterwards.
 
-Prepared by Mahnoor Nadeem on 23 December 2026, using example complaints from ChatGPT.
+Prepared by Mahnoor Nadeem on 23 December 2026, using example complaints.
 
 **Development results of version 2.** Sets 1 and 2 were seen while improving it, so these
 numbers show progress, not how well it does on new complaints:
